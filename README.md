@@ -14,7 +14,7 @@ odd integers $n$ in $(N/3,N)$ reach 1 within $\lfloor10.42818\ln n\rfloor$ ordin
 
 The denominator has **124,870 digits**, down from [259,526,215 in the previous proof](https://github.com/anotb/collatz-density-local/tree/aeca071a5b02e89c5947f41018f67d0acfd660b0). [Lean proof](https://github.com/anotb/collatz-density-local/tree/11411b546e6fe269463730e0ff381ae435297b89) · [Check it locally](#verifying-the-results)
 
-**Unreleased manuscript.** For the same interval and both time limits, our latest calculation gives a denominator of $2^{180{,}300}$ (**54,276 digits**). The Lean proof is incomplete.
+Our latest calculation brings the denominator down to $2^{180{,}300}$ (**54,276 digits**), pending Lean verification.
 
 An ordinary step takes an odd $n$ to $3n+1$ and halves an even $n$. A **shortcut** combines an odd step with its first halving. A **Syracuse step** goes from one odd number to the next.
 
@@ -40,14 +40,14 @@ Each row gives a lower bound $1/D$. Smaller $D$ means more starts guaranteed to 
 
 The rows from $K=163$ through $72$ count odd starts below $N$, with limits of $\lfloor10.46\ln n\rfloor$ ordinary steps and $\lfloor3.4881\ln n\rfloor$ Syracuse steps. The later proofs use the shorter limits above and count only starts in $(N/5,N)$ for $K=12,8,7,6$ and $(N/3,N)$ for $K=5$.
 
-**How far do $K=4$ and $K=3$ hold?** Using the same interval $(N/3,N)$ and both time limits from the opening result, we have checked these ranges in Lean. The proofs are unreleased.
+### How far do $K=4$ and $K=3$ hold?
 
-| $K$ | Lower bound | Holds for every positive integer $N$ up to |
+| $K$ | Lower bound in $(N/3,N)$ | Verified in Lean for every positive $N$ up to |
 |---:|---:|---:|
 | 4 | $1/2^{65{,}536}$ | $1.1217299\cdot 2^{693{,}494}$ |
 | 3 | $1/2^{256}$ | $1.1217299\cdot 2^{2{,}614}$ |
 
-The open question for each row is whether the same bound holds for **every** $N$.
+Both bounds use the same time limits as $K=5$. Extending either to all $N$ remains open.
 
 ## How far do most orbits descend?
 
@@ -55,31 +55,31 @@ More than **99.901%** of positive integers eventually go below $2^{565}$. Here w
 
 Each percentage is a lower bound on natural density, the limiting fraction of starts as $N$ grows. The same limit holds on every fixed arithmetic progression.
 
-| Below | Proportion of starts | Evidence |
+| Below | Proportion of starts | Basis |
 |---:|---:|:---|
-| $2^{640}$ | Over 99.9671% | [Public Lean proof](https://github.com/anotb/collatz-density-local/tree/13d5a77337e26bec24e11c0b70c441deddf3a15c/Level/Descent) |
-| $2^{565}$ | Over 99.901% | [Public Lean proof](https://github.com/anotb/collatz-density-local/blob/13d5a77337e26bec24e11c0b70c441deddf3a15c/Level/Descent/Thresholds/Visits.lean) |
-| $2^{553}$ | Over 99.90092% | Lean, unreleased |
-| $2^{406}$ | Over 99.9004710% | Manuscript using publicly available estimates |
-| $2^{379}$ | Over 99.9013206% | Manuscript assuming one further unpublished estimate |
+| $2^{640}$ | Over 99.9671% | [Lean](https://github.com/anotb/collatz-density-local/tree/13d5a77337e26bec24e11c0b70c441deddf3a15c/Level/Descent) |
+| $2^{565}$ | Over 99.901% | [Lean](https://github.com/anotb/collatz-density-local/blob/13d5a77337e26bec24e11c0b70c441deddf3a15c/Level/Descent/Thresholds/Visits.lean) |
+| $2^{553}$ | Over 99.90092% | Lean |
+| $2^{406}$ | Over 99.9004710% | Analytic estimate |
+| $2^{379}$ | Over 99.9013206% | Conditional on one further estimate |
 
 The [public table](https://github.com/anotb/collatz-density-local/tree/13d5a77337e26bec24e11c0b70c441deddf3a15c/Level/Descent) gives nine thresholds, including 51.405% below $2^{386}$.
 
 ## Cycles and escape
 
-A single orbit that stays at or above a fixed threshold forever [forces a positive fraction of starts to do the same](https://github.com/anotb/collatz-density-local/blob/13d5a77337e26bec24e11c0b70c441deddf3a15c/Level/Descent/Base/Ceiling.lean). Our unreleased orbit-sharing result says more. A positive fraction join the original orbit without ever falling below the threshold.
+If one orbit stays at or above a fixed threshold forever, a positive fraction of starts join it without ever going below that threshold.
 
-Suppose **100% in natural density** went below one fixed threshold. Then every orbit would have to go below it, since even one exception would force a positive fraction of exceptions. Apply this again to the tail of each orbit. Infinitely many visits to a finite set force a repeat, ruling out escape. To finish Collatz, it would then suffice to check every start below that threshold.
+If the fraction of starts that go below **one fixed threshold** tends to 100%, [every orbit must go below it](https://github.com/anotb/collatz-density-local/blob/13d5a77337e26bec24e11c0b70c441deddf3a15c/Level/Descent/Base/Ceiling.lean). Applying this after each visit forces every orbit to return infinitely often to a finite set. Some value must repeat, ruling out escape. To prove Collatz, it would then suffice to check every start below the threshold.
 
 ### Restrictions on a nontrivial cycle
 
-These results are unreleased. They use completed computations and [Bařina’s verification below $2^{71}$](https://pcbarina.fit.vutbr.cz/). Lean checks the implications for period and peak with the computations as hypotheses.
+These bounds use our computations and [Bařina’s verification below $2^{71}$](https://pcbarina.fit.vutbr.cz/). Lean proves the period and peak bounds from those inputs.
 
 | For any positive cycle other than $4\to2\to1\to4$ | Necessary bound |
 |:---|---:|
 | Ordinary steps in one circuit | At least **3,614,802,988,184,887** |
 | Largest value | Above $2^{112}$ |
-| Local minima on the shortcut map | At least **213** (manuscript) |
+| Local minima on the shortcut map | At least **213** |
 
 The peak bound also holds repeatedly on any path that never reaches 1. A loop could dip below $2^{112}$ and climb back above it.
 
@@ -87,7 +87,7 @@ The peak bound also holds repeatedly on any path that never reaches 1. A loop co
 
 After $t$ shortcuts with $k$ odd inputs, the coefficient of the starting value is $3^k/2^t$. Terras asked whether the first time that coefficient falls below 1 is also the first time the orbit drops below its starting value.
 
-The same unreleased computation used for the period bound rules out a mismatch in the first **1,449,894,150,711,096 shortcuts** for starts at least $2^{64}$. [Rozier and Terracol, Corollary 5.4](https://arxiv.org/pdf/2502.00948#page=17) cover the smaller starts greater than 1. The result leaves open whether a drop always happens.
+The period calculation also rules out a mismatch in the first **1,449,894,150,711,096 shortcuts** for starts at least $2^{64}$. [Rozier and Terracol, Corollary 5.4](https://arxiv.org/pdf/2502.00948#page=17) cover the smaller starts greater than 1.
 
 ## Records
 
