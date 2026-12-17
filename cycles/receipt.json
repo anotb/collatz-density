@@ -1,0 +1,95 @@
+{
+  "author": "Rahil Banthia",
+  "date": "2026-12-17",
+  "bound": {
+    "odd_steps": 4300088629776831,
+    "halvings": 6815479227973696,
+    "ordinary_steps": 11115567857750527
+  },
+  "total": {
+    "jobs": 4595,
+    "rows": 4731254664623294,
+    "checks": 39052455425844,
+    "unresolved": 0
+  },
+  "batches": [
+    {
+      "batch": "A",
+      "jobs": 485,
+      "rows": 431166034846567,
+      "checks": 15885660164838,
+      "unresolved": 0,
+      "report_sha256": "164ee826dac3c0864f5cdb4100ec3da976871b38eccafdc2fcdd70833cbd391c"
+    },
+    {
+      "batch": "B",
+      "jobs": 599,
+      "rows": 550000006000017,
+      "checks": 3357937076712,
+      "unresolved": 0,
+      "report_sha256": "c94fecf070f457926478832ba11442394faf098c6a48fe5f21ae83a08d435734"
+    },
+    {
+      "batch": "C",
+      "jobs": 598,
+      "rows": 550000000000000,
+      "checks": 3357939202775,
+      "unresolved": 0,
+      "report_sha256": "0291ddfe01cdc86cced4e4b0579d9c5fb2b72a3a7c89ad56e7fafbaf2fa9f5c8"
+    },
+    {
+      "batch": "D",
+      "jobs": 501,
+      "rows": 549999999499999,
+      "checks": 3357938483689,
+      "unresolved": 0,
+      "report_sha256": "520673534b5d1429bb5f71ff812f004bb73a3636b849c7d1432482212f848ad6"
+    },
+    {
+      "batch": "E",
+      "jobs": 501,
+      "rows": 550000000000000,
+      "checks": 3357940928111,
+      "unresolved": 0,
+      "report_sha256": "c09f6aaf27182226940de8a702c8c68663cc6038c5de3ab2727f35c3cb9514be"
+    },
+    {
+      "batch": "F",
+      "jobs": 295,
+      "rows": 323918557278749,
+      "checks": 1501536420539,
+      "unresolved": 0,
+      "report_sha256": "38e842d9544a1cae7a6064d397edfa72db852d32ce3aef4f477ab8c6b21b1e63"
+    },
+    {
+      "batch": "G",
+      "jobs": 1616,
+      "rows": 1776170066997962,
+      "checks": 8233503149180,
+      "unresolved": 0,
+      "report_sha256": "61e24c9f190b1e248903f18c4e10d4c85d9eb44f77fbf0a3a311a4fb48b08705"
+    }
+  ],
+  "public_sha256": {
+    "CycleBound.lean": "93af282709ac0d6783546ea5b961993450dab7e284687b39a01d6a68efbf3215",
+    "jobs.csv": "8a7b3daa0cdebfbed97d9c42583fff88701721e4fa1d97973772a5f9aba37584"
+  },
+  "lean": {
+    "version": "4.35.0-rc2",
+    "commit": "11acb17ec6b07a8f9e9173e6845197929540936b",
+    "theorem": "Collatz.period",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "archive_sha256": {
+    "combined_F_G": "90eed6ad7f88f9216183038e6d9eb7ce64f33cc8182959c6d6b64e72e33aea52",
+    "upper_bound_proof": "545b25aa54bd938896a48fbf1f493a03d9c998071117537156ddd24ad6077cb7",
+    "scan_theorem": "f53336eb28fbbed2abee830c7521fc2471b754ada67585250c7eca1c99ff289b",
+    "kernel_replay": "b9c2fb98cd20058d672da5f3366714e10a31ebfde0582eb2f10f74b6d0ab2b11",
+    "link_to_public_theorem": "e22fd54c5cc79047c1eb2418f84a180aeec5fb8e1dfd30a1781d3cdd4963a65d",
+    "link_replay": "75ef57c7fd910c0ec94dd9e6b02e02e05c70d25b5a21205afd3e0076ee70f819"
+  }
+}

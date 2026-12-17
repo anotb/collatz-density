@@ -73,13 +73,15 @@ If the fraction of starts that go below **one fixed threshold** tends to 100%, [
 
 ### Restrictions on a nontrivial cycle
 
-These bounds use our computations and [Bařina’s verification below $2^{71}$](https://pcbarina.fit.vutbr.cz/). Lean proves the period and peak bounds from those inputs.
+The [new calculation](cycles/) more than triples the [previous bound of 3,614,802,988,184,887 ordinary steps](https://github.com/anotb/collatz-density/blob/d173672f48ab3c227841e944948ad4d9797c09fe/README.md#restrictions-on-a-nontrivial-cycle).
 
 | For any positive cycle other than $4\to2\to1\to4$ | Necessary bound |
 |:---|---:|
-| Ordinary steps in one circuit | At least **3,614,802,988,184,887** |
+| Ordinary steps in one circuit | At least **11,115,567,857,750,527** |
 | Largest value | Above $2^{112}$ |
 | Local minima on the shortcut map | At least **213** |
+
+Lean proves the period and peak bounds from our computations and [Bařina’s verification below $2^{71}$](https://pcbarina.fit.vutbr.cz/).
 
 The peak bound also holds repeatedly on any path that never reaches 1. A loop could dip below $2^{112}$ and climb back above it.
 
@@ -87,7 +89,7 @@ The peak bound also holds repeatedly on any path that never reaches 1. A loop co
 
 After $t$ shortcuts with $k$ odd inputs, the coefficient of the starting value is $3^k/2^t$. Terras asked whether the first time that coefficient falls below 1 is also the first time the orbit drops below its starting value.
 
-The period calculation also rules out a mismatch in the first **1,449,894,150,711,096 shortcuts** for starts at least $2^{64}$. [Rozier and Terracol, Corollary 5.4](https://arxiv.org/pdf/2502.00948#page=17) cover the smaller starts greater than 1.
+An earlier stage of the period calculation rules out a mismatch in the first **1,449,894,150,711,096 shortcuts** for starts at least $2^{64}$. [Rozier and Terracol, Corollary 5.4](https://arxiv.org/pdf/2502.00948#page=17) cover the smaller starts greater than 1.
 
 ## Records
 
@@ -139,6 +141,7 @@ Section 7 of [Cinna Davis’s notes](https://github.com/1337isnot1337/collatz) g
 
 ## Citation
 
+- R. Banthia, *A lower bound on the length of a Collatz cycle*, 2026. [Computation and Lean](cycles/)
 - R. Banthia, *Fourier cancellation and entropy in the Collatz inverse tree*, 2026. [PDF](additive-routing/collatz-routing.pdf) · [LaTeX](additive-routing/collatz-routing.tex) · [BibTeX](additive-routing/collatz-routing.bib)
 - R. Banthia, *An improved explicit positive-density theorem for the Collatz problem*, 2026. [PDF](collatz-density.pdf) · [LaTeX](main.tex)
 
