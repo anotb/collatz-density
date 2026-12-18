@@ -18,7 +18,7 @@ Our latest calculation brings the denominator down to $2^{180{,}300}$ (**54,276 
 
 An ordinary step takes an odd $n$ to $3n+1$ and halves an even $n$. A **shortcut** combines an odd step with its first halving. A **Syracuse step** goes from one odd number to the next.
 
-**Cycles.** Any second positive cycle would need at least **11,115,567,857,750,527 ordinary steps**. Below twice that, [only four lengths are possible](cycles/#four-possible-lengths).
+**Cycles.** Any second positive cycle would need at least **11,115,567,857,750,527 ordinary steps**. Through 200 quadrillion steps, [447 lengths pass the ratio test](cycles/).
 
 ## Results
 
@@ -75,7 +75,7 @@ If the fraction of starts that go below **one fixed threshold** tends to 100%, [
 
 ### Restrictions on a nontrivial cycle
 
-[Research note (PDF)](cycles/period.pdf) · [Lean proof](cycles/proof/) · [Four possible lengths](cycles/#four-possible-lengths) · [Computation](cycles/receipt.json)
+[Research note (PDF)](cycles/period.pdf) · [Lean proof](cycles/proof/) · [447 lengths (CSV)](cycles/lengths.csv) · [Computation](cycles/receipt.json)
 
 | For any positive cycle other than $4\to2\to1\to4$ | Necessary bound |
 |:---|---:|
@@ -83,9 +83,9 @@ If the fraction of starts that go below **one fixed threshold** tends to 100%, [
 | Largest value | Above $2^{112}$ |
 | Local minima on the shortcut map | At least **213** |
 
-[Table 1 of the note](cycles/period.pdf#page=2) traces the lower bound from [Bařina’s 355,504,839,929 steps](https://link.springer.com/article/10.1007/s11227-025-07337-0) to 11,115,567,857,750,527, a factor of about **31,267**. Below **22,231,135,715,501,054** steps, the counts of odd steps and halvings leave [just four possibilities](cycles/#four-possible-lengths).
+[Table 1 of the note](cycles/period.pdf#page=3) traces the lower bound from [Bařina’s 355,504,839,929 steps](https://link.springer.com/article/10.1007/s11227-025-07337-0) to 11,115,567,857,750,527, a factor of about **31,267**. Below **22,231,135,715,501,054** steps, the counts of odd steps and halvings leave [just four possibilities](cycles/#four-lengths-below-twice-the-minimum).
 
-The [Lean proof](cycles/proof/CycleResult.lean#L94-L165) derives both length results from [Bařina’s small-start verification](https://doi.org/10.1007/s11227-025-07337-0) and seven batches of return tests. The CPU and GPU runs recorded 39,052,455,425,844 checks with zero unresolved cases.
+The [Lean proof](cycles/proof/) derives the length restrictions from [Bařina’s small-start verification](https://doi.org/10.1007/s11227-025-07337-0) and seven batches of return tests. The CPU and GPU runs recorded 39,052,455,425,844 checks with zero unresolved cases.
 
 The peak bound also holds repeatedly on any path that never reaches 1. A loop could dip below $2^{112}$ and climb back above it.
 

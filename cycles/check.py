@@ -91,12 +91,40 @@ def check_bound(bound):
         print(f"  {k:,} odd + {h:,} halvings = {k + h:,}")
 
 
+def check_lengths(bound):
+    """Compare every appendix row with the ratio test for its two counts."""
+    limit = 200_000_000_000_000_000
+    p, q = 766512153894657, 483615324366283
+    P, Q = bound["halvings"], bound["odd_steps"]
+    low2, high2 = log_bounds(2)
+    low3, high3 = log_bounds(3)
+    expected = []
+    for u in range(1, limit // (P + Q) + 1):
+        last = (limit - u * (P + Q)) // (p + q)
+        for v in range(last + 1):
+            k, h = u * Q + v * q, u * P + v * p
+            if h * high2 < k * low3:
+                continue
+            require(h * low2 > k * high3, "Log bounds did not separate a pair")
+            require(h * Q <= k * P, "Upper ratio failed")
+            expected.append((k + h, k, h, u, v))
+    with (ROOT / "lengths.csv").open(encoding="ascii", newline="") as stream:
+        rows = csv.reader(stream)
+        fields = ["ordinary_steps", "odd_steps", "halvings", "u", "v"]
+        require(next(rows, None) == fields, "Bad lengths.csv header")
+        actual = [tuple(map(int, row)) for row in rows]
+    require(actual == sorted(expected), "Candidate counts do not match the appendix")
+    require(len({row[0] for row in actual}) == len(actual) == 447, "Length count")
+    print(f"{len(actual)} distinct candidate lengths through {limit:,} ordinary steps")
+
+
 def main():
     receipt = json.loads(read("receipt.json", RECEIPT))
     files = receipt["public_sha256"]
     read("CycleBound.lean", files["CycleBound.lean"])
     check_jobs(read("jobs.csv", files["jobs.csv"]), receipt)
     check_bound(receipt["bound"])
+    check_lengths(receipt["bound"])
 
 
 if __name__ == "__main__":

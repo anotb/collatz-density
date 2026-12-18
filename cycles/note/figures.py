@@ -1,5 +1,6 @@
 """Draw the two figures in period.tex with Python 3 and ReportLab."""
 
+import csv
 from math import atan2, cos, sin
 from pathlib import Path
 
@@ -65,15 +66,16 @@ def periods():
         x = axis(t)
         dot(c, x, y)
         label(c, x, 39, f"{t/10**15:.3f}", 10, BLUE, "Helvetica-Bold")
-        label(c, x, 11, f"v = {v}", 9, SLATE, "Times-Italic")
+        if v == 0:
+            label(c, x, 10, "Minimum", 9, SLATE)
     a, b = axis(n + 3*step) + 20, axis(2*n) - 20
     line(c, a, 34, a, 39, RUST)
     line(c, a, 39, b, 39, RUST)
     line(c, b, 34, b, 39, RUST)
-    label(c, (a+b)/2, 44, "No possible length in this open interval", 9.5, RUST)
+    label(c, (a+b)/2, 44, "No possible length between these marks", 9.5, RUST)
     line(c, axis(2*n), y-4, axis(2*n), y+4, INK, 1.2)
     label(c, axis(2*n), 39, f"{2*n/10**15:.3f}", 10, INK)
-    label(c, axis(2*n), 11, "2N", 10, INK, "Times-Italic")
+    label(c, axis(2*n), 11, "Cutoff", 9, SLATE)
     label(c, 93, 55, "Ordinary steps in quadrillions", 9, SLATE)
     c.save()
 
@@ -101,12 +103,42 @@ def histories():
         label(c, x(14), 49, "z", 12, BLUE, "Times-Italic")
         label(c, x(merge-60), 71, "y", 12, RUST, "Times-Italic")
         label(c, x(merge+5), 51, "meeting", 9, RUST)
-        label(c, x(arrival), 23, "arrival at time i", 9, BLUE)
+        label(c, x(arrival)-2, 23, "arrival at time", 9, BLUE)
+        label(c, x(arrival)+28, 23, "i", 10, BLUE, "Times-Italic")
         label(c, x(112), 5, "A cheaper route to the same point" if not after
               else "A new contact further along the orbit", 9, INK)
     c.save()
 
 
+def candidates():
+    """One dot per length. Horizontal position uses the exact ordinary period."""
+    with Path(__file__).resolve().parents[1].joinpath("lengths.csv").open() as f:
+        data = list(csv.DictReader(f))
+    assert len(data) == 447
+    c = page("candidates", 160)
+    def x(t):
+        return 43 + t * 2
+    def y(row):
+        return 133 - (row - 1) * 6.3
+
+    for tick in range(0, 201, 25):
+        line(c, x(tick), 26, x(tick), 139, "#D9E1E4", 0.5)
+        label(c, x(tick), 14, str(tick), 8, SLATE)
+    label(c, 243, 2, "Ordinary steps in quadrillions", 9, SLATE)
+    for row in (1, 5, 9, 13, 17):
+        label(c, 18, y(row)-2.6, "N" if row == 1 else str(row)+"N", 9, BLUE, "Times-Italic")
+        line(c, 32, y(row), 36, y(row), SLATE, 0.65)
+    for r in data:
+        t = int(r["ordinary_steps"]) / 10**15
+        row = int(r["u"])
+        dot(c, x(t), y(row), RUST if row == 1 else BLUE, 1.05 if row == 1 else 0.9)
+    line(c, 78, 134, 92, 145, RUST)
+    line(c, 92, 145, 101, 145, RUST)
+    label(c, 176, 142, "Four lengths strictly below twice N", 9, RUST)
+    c.save()
+
+
 if __name__ == "__main__":
+    candidates()
     periods()
     histories()

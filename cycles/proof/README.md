@@ -9,6 +9,8 @@
 | [`Collatz.count_coordinates`](CycleResult.lean#L121) | A formula for both counts in terms of two integers $u,v$ with $u\ge1$ and $0\le v<4u$ |
 | [`Collatz.first_four`](CycleResult.lean#L142) | Only four lengths can occur below twice the bound |
 
+[CycleCandidates.lean](CycleCandidates.lean) gives the longer list. The theorem [`membership`](CycleCandidates.lean#L67) places every nontrivial positive return through 200 quadrillion ordinary steps in a finite set. [`card`](CycleCandidates.lean#L58) proves that this set has exactly 447 distinct lengths. The [CSV](../lengths.csv) lists them with both step counts.
+
 ## The two inputs
 
 1. [`SmallDescent 64`](src/Period.lean#L20) says that every odd $1<x<2^{64}$ eventually falls below $x$. This follows from [Bařina’s verification](https://doi.org/10.1007/s11227-025-07337-0).
@@ -39,7 +41,7 @@ From this directory with [elan](https://github.com/leanprover/elan) installed, r
 ~~~sh
 lake exe cache get
 lake build
-lake env leanchecker -v CycleResult
+lake env leanchecker -v CycleResult CycleCandidates
 ~~~
 
-The build prints the axioms of all four theorems. The last command replays the final module against its imports. The finite tests are hypotheses. The build does not repeat the CPU and GPU runs.
+The build prints the axioms of all six theorems. The last command replays the two final modules against their imports. The finite tests are hypotheses. The build does not repeat the CPU and GPU runs.

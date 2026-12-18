@@ -13,6 +13,7 @@
 \newcommand{\library}[2]{\href{https://github.com/anotb/collatz-density/blob/main/cycles/proof/src/#1.lean}{\texttt{#2}}}
 \newcommand{\result}[1]{\href{https://github.com/anotb/collatz-density/blob/main/cycles/proof/CycleResult.lean}{\texttt{#1}}}
 \newcommand{\repo}[2]{\href{https://github.com/anotb/collatz-density/blob/main/cycles/#1}{#2}}
+\newcommand{\cand}[1]{\href{https://github.com/anotb/collatz-density/blob/main/cycles/proof/CycleCandidates.lean}{\texttt{#1}}}
 \newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
 \setlength{\parindent}{1.25em}
 \raggedbottom
@@ -23,135 +24,188 @@
 Rahil Banthia \quad $\cdot$ \quad 17 December 2026
 \end{center}
 \noindent
-How long would it take to go once around a second Collatz cycle? Count
-$3x+1$ and the halving that follows as separate steps. The familiar cycle
-$1\to4\to2\to1$ takes three. Any other positive cycle would need more
-than eleven quadrillion.
+Start with a positive integer. Halve it if it is even. If it is odd,
+multiply it by three and add one. Each operation counts as one step.
+The cycle $1\to4\to2\to1$ takes three. What would it take for a
+different cycle to close?
+
+\subsection*{What the $+1$ has to do}
+Suppose one trip around a cycle takes $k$ odd steps and $h$ halvings.
+Without the $+1$, returning to the starting number would require
+$3^k=2^h$, which is impossible. At each odd input $x$, however, the
+multiplier is $3+1/x$. Multiplying the changes around one circuit gives
+\[
+ \frac{2^h}{3^k}=\prod_{\text{odd steps at }x}
+ \left(1+\frac{1}{3x}\right).
+\]
+In the familiar cycle, $k=1$ and $h=2$. Its only odd input is 1.
+Both sides equal $4/3$.
+
+A second cycle would have to stay among very large numbers. In 2025,
+Ba\v{r}ina verified convergence below $2^{71}$ and reported a lower bound
+of $355{,}504{,}839{,}929$ ordinary steps for such a cycle~\cite[\S6]{barina}.
+At large $x$, the extra factor above is tiny. Taking logarithms shows
+exactly how much the $+1$ terms contribute on average.
+\[
+  \frac hk-\log_2 3 =
+   \frac1k \sum_{\text{odd steps at }x}\log_2\!\left(1+\frac1{3x}\right).
+\]
+Using $x\ge2^{71}$ in every term gives an upper bound of about
+$2.04\times10^{-22}$. We bring it below $1.48\times10^{-31}$ by
+limiting how those contributions can occur together.
+
+\subsection*{Why paths from outside the cycle matter}
+Once two paths meet, they have the same future. A number that feeds
+into a second cycle can therefore never reach 1. We compare short
+paths that arrive at the same point. If the average above were too
+large, one of those paths would have to start on a finite list
+constructed in Sections~\ref{local} and~\ref{data}.
+
+Our first two calculations raised the minimum length to $2.30$ trillion
+and then $29.91$ trillion steps. Including the incoming paths took
+the bound past a quadrillion. Table~\ref{milestones} gives the progression.
 
 \begin{theorem}\label{thm}
-Assume descent for odd starts $1<x<2^{64}$ and the seven finite return tests
-in Section~\ref{data}. In a nontrivial positive cycle let $k$ count odd steps
-and $h$ count halvings. Then
+Assume every odd integer $1<x<2^{64}$ eventually falls below $x$ and
+the seven batches of return checks in Section~\ref{data} pass. Every
+positive cycle other than $1\to4\to2\to1$ then takes at least
 \[
- k\ge Q=4{,}300{,}088{,}629{,}776{,}831,\qquad
- h\ge P=6{,}815{,}479{,}227{,}973{,}696.
+ \boxed{N=\NN\ \text{ordinary steps}}
 \]
-In particular the period is at least $N=P+Q=\NN$.
+per circuit, however high it climbs.
 \end{theorem}
-\noindent
-Ba\v{r}ina's verification below $2^{71}$ supplies the first input~\cite{barina}.
-The second comes from a computation with $39{,}052{,}455{,}425{,}844$ return
-checks. The \result{Lean proof} derives the theorem from these two inputs.
-It places no upper limit on the largest member of the cycle.
 
-\section{A gap in the possible lengths}
-One circuit sends $x$ to $(3^k x+c)/2^h$ with $c>0$, since at least one
-step adds 1. Thus $3^k<2^h$. The difficult inequality is the one on the
-right below. Sections~\ref{score}--\ref{data} explain its proof.
+\noindent
+Ba\v{r}ina's verification supplies the first input. In
+$39{,}052{,}455{,}425{,}844$ CPU and GPU checks, each selected trajectory
+reached a value below $2^{48}$. A start can occur in several checks.
+The \result{public Lean proof} derives the theorem from those two inputs.
+\newpage
+\section{A rule for any cycle length}\label{rule}
+To see how tightly the product constrains $h/k$, set
+\[
+\begin{array}{ll}
+ P=6{,}815{,}479{,}227{,}973{,}696,& Q=4{,}300{,}088{,}629{,}776{,}831,\\
+ p=766{,}512{,}153{,}894{,}657,& q=483{,}615{,}324{,}366{,}283.
+\end{array}
+\]
+Sections~\ref{score}--\ref{data} prove the last inequality below.
+It bounds the average contribution of the $+1$ terms by
+$P/Q-\log_2 3$.
 \begin{equation}\label{interval}
- \frac pq < \log_2 3 < \frac hk \le \frac PQ,\qquad
- p=766512153894657,\quad q=483615324366283.
+ \frac pq < \log_2 3 < \frac hk \le \frac PQ.
 \end{equation}
-The fractions are neighbours, $qP-pQ=1$. As in the continued fraction
-approach to cycle lengths~\cite{eliahou}, the narrow interval has a strong
-integer consequence. Put $u=qh-pk$ and $v=Pk-Qh$. Then
+Following Eliahou~\cite{eliahou}, use rational approximation. The gap is
+$1/(qQ)$, because $qP-pQ=1$. Set $u=qh-pk$ and $v=Pk-Qh$. Then
 \begin{equation}\label{coords}
  (k,h)=u(Q,P)+v(q,p),\qquad u\ge1,\quad v\ge0.
 \end{equation}
-This proves Theorem~\ref{thm} given \eqref{interval}. We can say more.
+Both coordinates are integers. Writing $S=p+q$ and $N=P+Q$, we obtain
+\begin{equation}\label{rulefull}
+ \boxed{\quad k+h=Nu+Sv,\qquad
+ 0\le v<u\,\frac{P-Q\log_2 3}{q\log_2 3-p}.\quad}
+\end{equation}
+Indeed, the bound on $v$ is just $h>k\log_2 3$ after substitution.
+Conversely every such pair with $u\ge1$ satisfies \eqref{interval}.
+To list candidate lengths, start each row at $Nu$ and add $S$ until
+the bound on $v$ or the chosen length cutoff is reached.
 
-\begin{corollary}\label{four}
-Below $2N=22{,}231{,}135{,}715{,}501{,}054$ a period must be one of
+\subsection*{Listing the candidates}
+Equation~\eqref{coords} gives $k\ge Q$ and $h\ge P$, proving
+Theorem~\ref{thm} once we have the upper bound. The multiplier of
+$u$ in \eqref{rulefull} lies between $67/17$ and $4$, by the bounds in
+\library{LogIntervals}{LogIntervals}. Below $2N$ we must have $u=1$,
+so only $v=0,1,2,3$ work. The next length allowed is $2N$ itself.
+
+We chose $200$ quadrillion ordinary steps as the cutoff for
+the \hyperref[app]{appendix}.
+At this cutoff $C$, we need
+$1\le u\le17$. Here $4u-1\le 67u/17$, so the exact upper limit on
+$v$ from the ratio is $4u-1$. The length cutoff gives a second limit.
+There are
 \[
-\begin{array}{rr}
-11{,}115{,}567{,}857{,}750{,}527,&12{,}365{,}695{,}336{,}011{,}467,\\
-13{,}615{,}822{,}814{,}272{,}407,&14{,}865{,}950{,}292{,}533{,}347.
-\end{array}
+ \sum_{u=1}^{17}\min\left(4u,\ 1+\fl{\frac{C-Nu}{S}}\right)
+ =312+135=447
 \]
-\end{corollary}
-\begin{proof}
-The rational $(P+4p)/(Q+4q)$ is below $\log_2 3$. Comparing it with
-$h/k$ gives $v<4u$. Below $2N$, \eqref{coords} forces $u=1$, so the length is $N+v(p+q)$. The bounds in
-\library{LogIntervals}{LogIntervals} also put $(P+3p)/(Q+3q)$ above
-$\log_2 3$, so all four pass the ratio test.
-\end{proof}
-\begin{center}
-\includegraphics[width=\linewidth]{periods.pdf}
-\end{center}
-\noindent{\small\textbf{Figure 1.} Each dot represents a pair of step counts
-allowed by \eqref{interval}. The labels are rounded. Whether any such cycle
-exists is open.}
-
+choices. All lengths are distinct, since
+$qN-QS=1$ recovers $u$ as the remainder of $q(k+h)$ modulo $S$.
+Lean proves both \cand{membership} and the \cand{count}.
+\par\smallskip
+{\centering\includegraphics[width=0.79\linewidth]{candidates.pdf}\par}
+\smallskip
+\noindent{\small\textbf{Figure 1.} Each dot is a length that satisfies the
+final ratio test. Rows start at multiples of $N$. Only four lengths fall strictly below $2N=22{,}231{,}135{,}715{,}501{,}054$. Whether any of these
+lengths occurs is open.}
 \newpage
 \section{How the lower bound grew}\label{progress}
-Ba\v{r}ina reported a lower bound of $355{,}504{,}839{,}929$ ordinary
-steps~\cite[\S6]{barina}. Table~\ref{milestones} traces the calculation
-from that benchmark. The final bound is about $31{,}267$ times as large.
-
+The first two tests used integers just below powers of two with
+fractional exponents. Batch A also compares paths of up to sixteen
+shortcut steps into the same point. A shortcut combines an odd step
+and the halving that immediately follows.
 \begin{table}[h]
 \centering
-\renewcommand{\arraystretch}{1.15}
-\caption{Lower bounds for one circuit. Each row gives the earliest
-length allowed at that stage. Batches A through G are cumulative.}\label{milestones}
+\renewcommand{\arraystretch}{1.16}
+\caption{Lower bounds for one circuit. The last column counts lengths
+that pass the ratio test through $200$ quadrillion steps. Each row from
+A onward includes the preceding batches.}\label{milestones}
 \medskip
-\begin{tabular}{@{}lrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
 \toprule
-Calculation & Minimum odd steps & Minimum ordinary steps\\
+Calculation & Minimum ordinary steps & Lengths left\\
 \midrule
-Ba\v{r}ina (2025) & & 355,504,839,929\\
-First crossing test & 890,638,885,193 & 2,302,268,119,908\\
-Second crossing test & 11,571,718,688,839 & 29,912,458,879,543\\
+Ba\v{r}ina (2025) & 355,504,839,929 & \\
+First crossing test & 2,302,268,119,908 & \\
+Second crossing test & 29,912,458,879,543 & \\
 \midrule
-Short histories (A) & 431,166,034,846,567 & 1,114,548,031,663,007\\
-Through B & 914,781,359,212,850 & 2,364,675,509,923,947\\
-Through C & 1,398,396,683,579,133 & 3,614,802,988,184,887\\
-Through D & 1,882,012,007,945,416 & 4,864,930,466,445,827\\
-Through E & 2,365,627,332,311,699 & 6,115,057,944,706,767\\
+Short histories (A) & 1,114,548,031,663,007 & 13,443\\
+Through B & 2,364,675,509,923,947 & 5,807\\
+Through C & 3,614,802,988,184,887 & 3,452\\
+Through D & 4,864,930,466,445,827 & 2,309\\
+Through E & 6,115,057,944,706,767 & 1,633\\
 \midrule
-F and first 195 jobs of G & 2,849,242,656,677,982 & 7,365,185,422,967,707\\
-F and first 669 jobs of G & 3,332,857,981,044,265 & 8,615,312,901,228,647\\
-F and first 1,142 jobs of G & 3,816,473,305,410,548 & 9,865,440,379,489,587\\
-All seven batches & 4,300,088,629,776,831 & \textbf{11,115,567,857,750,527}\\
+F and first 195 jobs of G & 7,365,185,422,967,707 & 1,185\\
+F and first 669 jobs of G & 8,615,312,901,228,647 & 869\\
+F and first 1,142 jobs of G & 9,865,440,379,489,587 & 632\\
+All seven batches & \textbf{11,115,567,857,750,527} & \textbf{447}\\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
 \noindent
+The count in the last column begins with A, where the common
+parameterization in Section~\ref{rule} first applies. The later
+checks eliminate $12{,}996$ of those $13{,}443$ lengths. The final
+lower bound is about $31{,}267$ times Ba\v{r}ina's.
+
+\subsection*{The first two tests}
 Angeltveit~\cite[p.~2]{angeltveit} identified the first target as a
-consequence of a prospective verification below $2^{75}$. Our route
-tested starts just below a power of two with a fractional exponent.
-For each of the first two crossing tests let $d$ be the odd count in
-the table. The test selects odd $z$ coprime to 3 with
+consequence of a prospective verification below $2^{75}$. We reached that bound with the first of two tests. Both used the rule
 \[
  0<2^{b+r/d}-z<\tfrac13,\qquad 0\le r<d,\quad 48\le b<B,
 \]
-where $B=79$ and $88$, respectively. These were separate runs. The
-corresponding implications are \library{OrdinaryBounds}{standard79}
-and \library{OrdinaryBounds}{standard88}. The proof of Theorem~\ref{thm}
-starts afresh with batch A.
+with $z$ odd and coprime to 3. The first used $B=79$ and
+$d=890{,}638{,}885{,}193$. The second used $B=88$ and
+$d=11{,}571{,}718{,}688{,}839$. The corresponding Lean statements are
+\library{OrdinaryBounds}{standard79} and
+\library{OrdinaryBounds}{standard88}.
+
 
 \subsection*{Why the last eight increases are identical}
-Put $P_j=P-(8-j)p$ and $Q_j=Q-(8-j)q$ for $0\le j\le8$.
-Batch A gives $h/k\le P_0/Q_0$ by applying Lemma~\ref{prefix} over
-two laps. Each further stage forces another unit of decrease in the
-score defined in Section~\ref{score}. Replacing eight by $j$ in
-Section~\ref{block} gives $h/k\le P_j/Q_j$ since $P_0Q_j-Q_0P_j=j$.
-As $qP_j-pQ_j=1$, the argument of Section~1 gives
-\[
- \text{period}\ \ge P_j+Q_j=P_0+Q_0+j\cdot1{,}250{,}127{,}478{,}260{,}940.
-\]
-The same increment separates the four lengths on the first page.
+The improvement from batch A to the final bound comes in eight steps.
+Each time we tighten the ratio, its numerator increases by $p$ and its
+denominator by $q$. The determinant stays equal to one. So the minimum
+length, the sum of the two, increases by exactly $S$, the same increment
+that separates successive dots in a row of Figure~1.
 
-For $1\le j\le4$, the first comparison in Section~\ref{data} needs rows
-below $jM+E+16$. For $5\le j\le8$, the second needs rows from $L$ up
-to but excluding $jM'+E'+16$. In each case the endpoint plus 120 is
-at most $Q_j$. Counting complete jobs up to those endpoints gives the
-last eight rows of the table.
+There is a reason we can do this with incoming paths. The product on
+page 1 only records the total over a full circuit. For a partial journey,
+the change in height also tells us where the extra growth accumulated.
+We use this information to compare paths that arrive at the same point.
 
 \newpage
 \section{A score for a path into the cycle}\label{score}
 Write $T(x)=x/2$ for even $x$ and $T(x)=(3x+1)/2$ for odd $x$.
-Following $T$ once around the cycle takes exactly $h$ steps. Start at
+Following $T$ once around the cycle takes exactly $h$ shortcut steps. Start at
 an odd member $x$ and put $x_i=T^i x$. Write $J_i(z)$ for the number
 of odd inputs in the first $i$ steps from $z$, and $J_i=J_i(x)$.
 Thus $J_h=k$.
@@ -166,7 +220,7 @@ leaves a nonzero residue modulo 3 and halving preserves this property.
 \subsection*{Correcting the height}
 For the rest of the proof set
 \[
- P_0=P-8p=683381996816440,\qquad Q_0=Q-8q=431166034846567.
+ P_0=P-8p=683{,}381{,}996{,}816{,}440,\qquad Q_0=Q-8q=431{,}166{,}034{,}846{,}567.
 \]
 A halving subtracts one from $\log_2 x_i$. An odd shortcut adds
 $\log_2 3-1$ and a small extra term from the $+1$. Subtract the main change,
@@ -199,9 +253,14 @@ requires, put $\ell=(\ln 2)/Q_0$ and $\eta=P_0\ell-\ln 3$. Then
  \ln\!\left(1+\frac1{3x_t}\right)-\eta(J_j-J_i).
 \]
 Batch A bounds the right side by strictly less than
-$\ell(D_i+1-b_i)+600119\eta$. This is the finite estimate proved in
+$\ell(D_i+1-b_i)+600{,}119\eta$. This is the finite estimate proved in
 \library{OpenPrefix}{OpenPrefix.any\_prefix}, applied from $x_i$.
-Since $0<600119\eta<10^{-8}\ell$, the second inequality follows.
+The constant has two parts. At selected endpoints,
+\library{OpenGrowth}{OpenGrowth} gives $600{,}000\eta$.
+\library{OpenEndpoints}{OpenEndpoints} finds such an endpoint at
+most 119 shortcuts later. Each extra shortcut can decrease the sum
+by at most $\eta$. The bounds on the logarithms give
+$P_0/Q_0>\log_2 3$. Since $0<600{,}119\eta<10^{-8}\ell$, the second inequality follows.
 Integrality gives the third. See \library{BoundedClock}{BoundedClock}
 for the full deduction.
 
@@ -286,7 +345,7 @@ may meet it at $T^t y=T^j z$.
 \includegraphics[width=\linewidth]{histories.pdf}
 \end{center}
 \noindent{\small\textbf{Figure 2.} If the path from $y$ takes fewer ordinary
-steps to the meeting and satisfies the comparison there, it contradicts
+steps to the meeting and violates \eqref{test} there, it contradicts
 minimality on the left or gives a later contact on the right. A meeting
 at arrival belongs to the first case.}
 
@@ -312,24 +371,26 @@ the Lean proofs in \library{BoundedBlock}{BoundedBlock} and
 with $H(z)<a$ satisfying \eqref{test} would be selected for a return check.
 For example, \library{EightCap}{EightCap.integer\_cap} forces
 $z<2^{105}+3$ on the second comparison. The tests give a value below
-$2^{48}$, impossible for any start feeding the cycle. Thus a new contact
+$2^{48}<2^{64}$, impossible for any start feeding the cycle. Thus a new contact
 must occur within 120 shortcuts whenever the relevant rows are covered.
 
 \newpage
 \section{The finite calculation}\label{data}
 \subsection*{Changing the comparison}
-Put $L=2200000005500000$. Use the following two choices in \eqref{contact}.
+Put $L=2{,}200{,}000{,}005{,}500{,}000$. Use the following two choices in \eqref{contact}.
 The row intervals include the left endpoint and exclude the right.
-\begin{center}
+\begin{table}[h]
+\centering
+\caption{The two comparisons used in the drop lemma.}\medskip
 \begin{tabular}{@{}lrrl@{}}
 \toprule
 Batches & $M$ & $E$ & Rows\\
 \midrule
-B--E & $550000000000000$ & $5500000$ & $[0,L+16)$\\
-F--G & $520709556953927$ & $134412174145279$ & $[L,Q-120)$\\
+B--E & $550{,}000{,}000{,}000{,}000$ & $5{,}500{,}000$ & $[0,L+16)$\\
+F--G & $520{,}709{,}556{,}953{,}927$ & $134{,}412{,}174{,}145{,}279$ & $[L,Q-120)$\\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 \begin{proof}[Proof of Lemma~\ref{drop}]
 On the first line the empty history at zero gives a contact because
 $1+E/M=\beta$. Continue while $J_i<L$. All relevant rows lie in
@@ -338,10 +399,10 @@ $[0,L+16)$. The odd count grows without bound and increases by at most
 $L\le J_i\le L+119$.
 
 Write $(M',E')$ for the second line. The same history still qualifies,
-since
+since $r\le J_i\le L+119$ and
 \[
  \frac{E-r}{M}\le\frac{E'-r}{M'}\quad\text{for}\quad
- r\le\fl{\frac{ME'-M'E}{M-M'}}=2523918562778869.
+ r\le\fl{\frac{ME'-M'E}{M-M'}}=2{,}523{,}918{,}562{,}778{,}869.
 \]
 Now $J_i<Q$. At any contact on this second line, either $D_i\le K-8$
 or every history has $F_i\ge K-7$. In the latter case \eqref{contact}
@@ -373,7 +434,7 @@ all it must be $4\fl{Y/4}+3$. This explains why a finite table can
 cover sources of many different sizes without visiting every integer.
 
 \newpage
-\section*{The return checks}
+\subsection*{The return checks}
 
 Write $a=(b+1)R+\rho$ with $0\le\rho<R$. The row supplies $\rho$ and
 the scale supplies $b$. This gives $Y=2^{b+1+\rho/R}$. Batch A uses
@@ -387,7 +448,9 @@ steps then $d+3/8<Y/4<d+7/12$, leaving plenty of room to round
 down. Put $m=\fl{U/2^{120-b}}$ and
 $z=4\fl{m/256}+3$. The filters in \result{ReturnChecks} select which
 of these starts must attain $T^j z<2^{48}$ for some $0\le j\le2048$.
-\begin{center}
+\begin{table}[h]
+\centering
+\caption{Rows and return checks by batch.}\medskip
 \begin{tabular}{@{}lcrrr@{}}
 \toprule
 Batches & $b$ & Rows & Jobs & Return checks\\
@@ -397,30 +460,33 @@ B--E & 47--100 & 2,200,000,005,500,016 & 2,199 & 13,431,755,691,287\\
 F--G & 63--103 & 2,100,088,624,276,711 & 1,911 & 9,735,039,569,719\\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 \noindent
-The \repo{jobs.csv}{job list} records zero unresolved checks. A start may
-occur more than once. The two comparisons share 16 row indices but
-use different residues. Lean verifies the reduction from these finite
-tests to the period bound. The CPU and GPU evaluations supply the test
-outcomes.
+The \repo{jobs.csv}{job list} records zero unresolved checks. The two
+comparisons share 16 row indices but use different residues.
+
+
+\subsection*{Reading the intermediate bounds in Table~\ref{milestones}}
+For $0\le j\le8$ put $P_j=P_0+jp$ and $Q_j=Q_0+jq$. Batch A
+gives $h/k\le P_0/Q_0$ by Lemma~\ref{prefix} over two laps. Replacing
+eight by $j$ in Section~\ref{block} gives $h/k\le P_j/Q_j$, since
+$P_0Q_j-Q_0P_j=j$. For $1\le j\le4$ the first comparison alone needs
+rows below $jM+E+16$. For $5\le j\le8$ the second needs rows from $L$
+up to but excluding $jM'+E'+16$. In each case the endpoint plus 120
+is at most $Q_j$. As $qP_j-pQ_j=1$, the minimum is $P_j+Q_j$.
+To recover the counts in Table~\ref{milestones}, use \eqref{coords}
+with $P_j,Q_j$ and test $h>k\log_2 3$ up to the same length cutoff.
 
 \subsection*{Context and sources}
 Eliahou~\cite{eliahou} used rational approximation to constrain the
 length of a cycle. Hercher~\cite{hercher} studied how many times it
-would change from falling to rising. The period in Table~\ref{milestones} counts every ordinary step.
-The \href{https://github.com/anotb/collatz-density/tree/d173672f48ab3c227841e944948ad4d9797c09fe}{earlier result in this repository}
-corresponds to the row through C.
+would change from falling to rising.
 
-The formal statements are \result{Collatz.cycle\_length} and
-\result{Collatz.first\_four}. The
-\repo{proof/README.md}{proof guide} connects the tests to the
-\repo{receipt.json}{computation record}. The detailed estimates for the
-prefix bound and the local filters are given in the Lean files linked
-in Sections~\ref{score} and~\ref{local}.
+The \repo{proof/README.md}{Lean guide} links the proofs and the
+\repo{receipt.json}{computation record}.
 
 \medskip
-\noindent{\small Rahil Banthia directed the research. OpenAI's GPT developed the argument, wrote the Lean proofs and helped prepare this note.}
+\noindent{\small Rahil Banthia directed the research. OpenAI's GPT developed the argument, wrote the computational and Lean code and helped prepare this note. Google’s Gemini 4 Neon reviewed the exposition.}
 
 \begingroup
 \small
@@ -439,4 +505,5 @@ C. Hercher, \href{https://cs.uwaterloo.ca/journals/JIS/VOL26/Hercher/hercher5.ht
 \emph{J. Integer Seq.} \textbf{26} (2023), article 23.3.5, with corrigendum.
 \end{thebibliography}
 \endgroup
+\input{lengths.tex}
 \end{document}

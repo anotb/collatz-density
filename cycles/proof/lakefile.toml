@@ -1,6 +1,6 @@
 name = "CollatzCycles"
 version = "1.0.0"
-defaultTargets = ["CycleResult"]
+defaultTargets = ["CycleResult", "CycleCandidates"]
 
 [leanOptions]
 autoImplicit = false
@@ -64,3 +64,6 @@ roots = [
 
 [[lean_lib]]
 name = "CycleResult"
+
+[[lean_lib]]
+name = "CycleCandidates"
