@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: A conditional lower bound of 11,115,567,857,750,527 ordinary steps for nontrivial positive Collatz cycles
+  description: |
+    Any positive Collatz cycle other than 1 → 4 → 2 → 1 has at least
+    11,115,567,857,750,527 ordinary steps, assuming two computational inputs.
+    The first is descent below the starting value for every odd integer
+    strictly between 1 and 2^64. The second is a finite set of return tests
+    in which the selected starts must fall below 2^48 within 2,048 shortcut
+    steps. A shortcut combines an odd step with the following halving.
+
+    Comparing paths that reach the same point bounds the ratio of halvings
+    to odd steps. This gives a two-parameter restriction on both counts for
+    cycles of any length. Only four lengths are possible below twice the
+    lower bound. Through 200,000,000,000,000,000 ordinary steps every such
+    length belongs to a set of 447 distinct integers.
+  authors:
+  - Rahil Banthia
+  responsible_maintainers:
+  - Rahil Banthia
+  license: Apache-2.0
+classification:
+  arxiv: [math.NT]
+  msc2020: [11B83, 11J70]
+sources:
+- title: A lower bound on the length of a Collatz cycle
+  authors: [Rahil Banthia]
+  type: paper
+  id: https://github.com/anotb/collatz-density/blob/d104e8cc9b8bd33614faaa736a50347ec5e76ca7/cycles/period.pdf
+  relationship: formalizes
+  note: The period bound on page 1, the integer coordinates on page 2 and the finite list in the appendix.
+- title: Improved verification limit for the convergence of the Collatz conjecture
+  authors: [David Bařina]
+  type: paper
+  id: https://doi.org/10.1007/s11227-025-07337-0
+  relationship: background
+  note: |
+    Section 6 reports the ordinary length bound 355,504,839,929 and
+    verification below 2^71. Only descent for odd starts between 1 and
+    2^64 is used here. It remains an explicit hypothesis.
+- title: 'The 3x+1 problem: New lower bounds on nontrivial cycle lengths'
+  authors: [Shalom Eliahou]
+  type: paper
+  id: https://doi.org/10.1016/0012-365X(93)90052-U
+  relationship: background
+  note: Rational approximation to log base two of three restricts cycle lengths.
+- title: An improved algorithm for checking the Collatz conjecture for all n < 2^N
+  authors: [Vigleik Angeltveit]
+  type: paper
+  id: https://arxiv.org/abs/2602.10466
+  relationship: background
+  note: Page 2 gives a prospective length bound from verification below 2^75. We do not assume such a verification.
+- title: There are no Collatz m-cycles with m ≤ 91
+  authors: [Christian Hercher]
+  type: paper
+  id: https://cs.uwaterloo.ca/journals/JIS/VOL26/Hercher/hercher5.html
+  relationship: background
+  note: The parameter m counts local minima of the shortcut map. This is a different statistic from the ordinary period.
+related_formalizations:
+- id: https://github.com/anotb/collatz-density/tree/d104e8cc9b8bd33614faaa736a50347ec5e76ca7/cycles/proof
+  relationship: adapts
+  note: |
+    The author's companion development fixes the tables and seven batches of
+    the reported computation. This version keeps the proof of the period
+    restriction, permits any tables satisfying the displayed tests and
+    describes three grids independently of how the jobs were scheduled.
+- id: https://data.palomar-registry.org/entries/PALOMAR-2026-11-15-000008-v2.json
+  relationship: independent
+  note: |
+    Sadeghi, Firsching and Žužić formalized a result about the number of
+    local minima. No part of their Lean development is imported here.
+automation:
+  methods:
+  - method: agent
+    models: [OpenAI GPT]
+    framework: Codex
+    tool_setup: |
+      Under Rahil Banthia's direction, GPT developed the argument, wrote
+      the computation and Lean code, helped prepare the paper, and adapted
+      the proof for this submission.
+  - method: agent
+    models: [Google Gemini 4 Neon]
+    tool_setup: Reviewed the exposition of the paper.
+  notes: Rahil Banthia directed the research and maintains the code.
+fidelity:
+  divergences: |
+    Both computations are assumptions. The Lean proof does not run the CPU
+    or GPU searches. The fixed tables and jobs in the paper supply witnesses
+    for the more general return condition here. Only the final bound and
+    its length restrictions are compared, not the intermediate milestones.
+    The formal statements allow a return after several complete circuits.
+review:
+  status: self-assessed
+  notes: |
+    The proof was built locally and the axioms of the six declarations
+    checked. The implication from the fixed seven-batch specification to
+    the grid hypothesis was also checked separately in Lean. The review
+    of the paper's wording was editorial. Priority is unknown.
+alignment:
+  namespace: Collatz
+  statements:
+  - source: Ratio of halvings to odd steps
+    lean: Collatz.halving_bound
+  - source: Lower bounds on both counts and their sum
+    lean: Collatz.cycle_length
+  - source: Integer coordinates for both counts
+    lean: Collatz.count_coordinates
+  - source: Restriction below twice the lower bound
+    lean: Collatz.first_four
+  - source: Number of distinct integers in the list
+    lean: Collatz.Candidates.card
+  - source: Inclusion through 200 quadrillion ordinary steps
+    lean: Collatz.Candidates.membership

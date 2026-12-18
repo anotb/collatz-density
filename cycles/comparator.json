@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Collatz.halving_bound",
+    "Collatz.cycle_length",
+    "Collatz.count_coordinates",
+    "Collatz.first_four",
+    "Collatz.Candidates.card",
+    "Collatz.Candidates.membership"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}
