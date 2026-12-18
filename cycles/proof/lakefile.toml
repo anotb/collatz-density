@@ -1,0 +1,66 @@
+name = "CollatzCycles"
+version = "1.0.0"
+defaultTargets = ["CycleResult"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+
+[[lean_lib]]
+name = "CycleBound"
+srcDir = ".."
+
+[[lean_lib]]
+name = "CycleProof"
+srcDir = "src"
+roots = [
+  "BoundedBlock", "BoundedCharge", "BoundedClock", "BoundedContact",
+  "BoundedDates", "BoundedGain", "BoundedPlateau", "BoundedProfiles",
+  "BoundedRate", "BoundedRun", "BoundedSlope", "Bridge",
+  "CombAddress", "CombCut", "CombJoin", "CombPhase",
+  "CombScan", "CombWindow", "DeadlineGrid", "DeadlineSteps",
+  "DoubleContact", "DoubleDeadline", "DoubleEnd", "DoubleFactors",
+  "DoubleRate", "DoubleReset", "DoubleRestart", "DoubleRows",
+  "DoubleTerras", "EightAdmission", "EightBoxes", "EightCap",
+  "EightColumns", "EightContact", "EightFront", "EightJobs",
+  "EightRate", "EightSource", "EightTables", "FactorColumns",
+  "FactorIntervals", "FactorPages", "FactorTable", "FiniteReturn",
+  "FirstBarrier", "FirstBoth", "FirstColumns", "FirstPocket",
+  "FirstProduct", "FirstRate", "FirstResolution", "FourthCycles",
+  "FourthFactors", "FourthJoint", "FourthReset", "FourthRows",
+  "FourthSteps", "FourthTerras", "HistoryBasin", "HistoryEval",
+  "HistoryGrid", "HistoryHead", "HistoryPeriod", "HistoryRotation",
+  "HistoryScan", "HistorySelection", "HistoryThreshold", "HistoryWord",
+  "LateBridge", "LatePhase", "LateResidue", "LateScan",
+  "LateWitness", "LateWrap", "LeadColumn", "LeadJobs",
+  "LeadSwitch", "LeadTable", "LocalBlock", "LocalEval",
+  "LocalPlane", "LocalSweep", "LogIntervals", "LowerCycle",
+  "LowerFactors", "LowerFilters", "LowerLookup", "LowerMath",
+  "LowerOrdinary", "LowerPacked", "LowerPast", "LowerProduct",
+  "LowerReturn", "LowerRound", "LowerTable", "LowerWitness",
+  "MantissaGrid", "MantissaOrbit", "MantissaWalk", "MantissaWord",
+  "MovingContact", "MovingFloor", "MovingPeriod", "MovingSweep",
+  "OpenCost", "OpenEndpoints", "OpenGrid", "OpenGrowth",
+  "OpenPotential", "OpenPrefix", "OpenPrice", "OpenReturn",
+  "OpenSelection", "OpenVisit", "OrdinaryBounds", "Peak",
+  "Period", "PocketCheck", "PocketTree", "ProductAdmission",
+  "ProductContinuation", "ProductPieces", "ResetBounds", "ResetChoice",
+  "ResetCost", "ResetEnd", "ResetImplication", "ResetLine",
+  "ResetScans", "ResetSteps", "ShiftBlocks", "ShiftCandidate",
+  "ShiftHeight", "ShiftMask", "ShiftOffset", "ShiftPacking",
+  "ShiftPeriod", "ShiftProducts", "ShiftResidue", "ShiftRotation",
+  "ShiftRound", "ShiftScan", "ShortContact", "ShortRows",
+  "ShortSource", "ShortWindow", "SlopeGrid", "SlopeLocalGrid",
+  "SlopeNormalize", "SlopeOrigin", "SlopeProducts", "SlopeWitness",
+  "ThirdFactors", "ThirdRows", "ThirdTerras", "TiltDeadline",
+  "TiltHistory", "TiltResolution", "TranslateCost", "TranslateRun",
+  "TranslateWord", "VisitCount", "VisitWeights", "Winding",
+  "WindowCost", "WindowCrossing", "WindowSmall"
+]
+
+[[lean_lib]]
+name = "CycleResult"
