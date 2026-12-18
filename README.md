@@ -83,7 +83,7 @@ If the fraction of starts that go below **one fixed threshold** tends to 100%, [
 | Largest value | Above $2^{112}$ |
 | Local minima on the shortcut map | At least **213** |
 
-[Table 1 of the note](cycles/period.pdf#page=3) traces the lower bound from [Bařina’s 355,504,839,929 steps](https://link.springer.com/article/10.1007/s11227-025-07337-0) to 11,115,567,857,750,527, a factor of about **31,267**. Below **22,231,135,715,501,054** steps, the counts of odd steps and halvings leave [just four possibilities](cycles/#four-lengths-below-twice-the-minimum).
+The [lower bound on cycle length](cycles/#how-the-bound-grew) is about **31,267 times** the [355,504,839,929 steps Bařina reported in 2025](https://link.springer.com/article/10.1007/s11227-025-07337-0). Below **22,231,135,715,501,054** steps, [only four lengths pass the ratio test](cycles/#four-lengths-below-twice-the-minimum).
 
 The [Lean proof](cycles/proof/) derives the length restrictions from [Bařina’s small-start verification](https://doi.org/10.1007/s11227-025-07337-0) and seven batches of return tests. The CPU and GPU runs recorded 39,052,455,425,844 checks with zero unresolved cases.
 

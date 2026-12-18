@@ -6,7 +6,7 @@ Rahil Banthia · 17 December 2026
 
 The familiar loop 1 → 4 → 2 → 1 takes three steps. Any other positive Collatz cycle would take at least **11,115,567,857,750,527 ordinary steps** to go around once. An odd step and the halving that follows count separately.
 
-[David Bařina reported a lower bound of 355,504,839,929 steps in 2025](https://link.springer.com/article/10.1007/s11227-025-07337-0). Our first two calculations raised it to 2.30 trillion and then 29.91 trillion. Comparing short paths into the same point took the bound past a quadrillion. [Table 1](period.pdf#page=3) gives each increase.
+[David Bařina’s 2025 paper](https://link.springer.com/article/10.1007/s11227-025-07337-0) put the minimum at 355,504,839,929 steps. Our first two tests brought it to 29.91 trillion. Comparing paths that meet let us [raise the minimum to 11.12 quadrillion steps](#how-the-bound-grew), about **31,267 times** Bařina’s bound.
 
 ## What the +1 does
 
@@ -48,9 +48,32 @@ $$
 
 So every possible length has the form $Nu+Sv$, where $N=P+Q$ is the minimum and $S=p+q$ is **1,250,127,478,260,940** steps. Start a row at each multiple of $N$ and add $S$ until the ratio falls below $\log_2 3$ or the length exceeds the chosen cutoff.
 
+## How the bound grew
+
+The first two tests looked for integers just below powers of two with fractional exponents. In batch A we also looked back up to 16 shortcut steps to find other paths into the same point. That brought the minimum above one quadrillion.
+
+Each of the next eight increases added exactly **1,250,127,478,260,940 steps**. Each time, the numerator of the upper bound on $h/k$ increased by $p$ and its denominator by $q$. Their sum increased by $S=p+q$.
+
+| Calculation | Minimum ordinary steps | Lengths left |
+|:---|---:|---:|
+| Bařina (2025) | 355,504,839,929 | |
+| First crossing test | 2,302,268,119,908 | |
+| Second crossing test | 29,912,458,879,543 | |
+| Short incoming paths (A) | 1,114,548,031,663,007 | 13,443 |
+| Through B | 2,364,675,509,923,947 | 5,807 |
+| Through C | 3,614,802,988,184,887 | 3,452 |
+| Through D | 4,864,930,466,445,827 | 2,309 |
+| Through E | 6,115,057,944,706,767 | 1,633 |
+| F and the first 195 jobs of G | 7,365,185,422,967,707 | 1,185 |
+| F and the first 669 jobs of G | 8,615,312,901,228,647 | 869 |
+| F and the first 1,142 jobs of G | 9,865,440,379,489,587 | 632 |
+| **All seven batches** | **11,115,567,857,750,527** | **447** |
+
+The last column counts possible lengths up to 200 quadrillion steps. It starts at batch A, where the counting rule first applies. Each row includes the preceding batches.
+
 ## Through 200 quadrillion steps
 
-We chose 200 quadrillion as the cutoff for the list. The first batch left 13,443 lengths in this range. The next six ruled out 12,996 of them, leaving **447 candidate lengths**. The rule also applies beyond the cutoff.
+The last six batches ruled out 12,996 of the 13,443 lengths left after batch A. Each dot below marks one of the **447 remaining candidates**. We stopped the list at 200 quadrillion steps. The same rule works for longer cycles.
 
 ![Each dot is an ordinary step count. The rows start at multiples of the minimum length N.](note/candidates.png)
 
