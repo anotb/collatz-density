@@ -1,6 +1,7 @@
-"""Check the recorded job coverage, totals, file hashes and endpoint arithmetic."""
+"""Check the public job ledger and the arithmetic of the period bound."""
 
 import csv
+from fractions import Fraction
 from hashlib import sha256
 import io
 import json
@@ -26,7 +27,7 @@ def read(name, digest):
 def check_jobs(data, receipt):
     rows = csv.reader(io.StringIO(data.decode("ascii")))
     fields = ["batch", "job", "first", "end", "checks", "unresolved", "receipt_sha256"]
-    require(next(rows) == fields, "Unexpected header")
+    require(next(rows, None) == fields, "Unexpected header")
     seen = set()
     totals = dict(jobs=0, rows=0, checks=0, unresolved=0)
     require([b["batch"] for b in receipt["batches"]] == list("ABCDEFG"), "Wrong batches")
@@ -52,7 +53,42 @@ def check_jobs(data, receipt):
             totals[key] += batch[key]
     require(next(rows, None) is None, "Extra jobs")
     require(totals == receipt["total"], "Wrong overall totals")
-    print(f"{len(seen):,} jobs, {totals['checks']:,} return checks, 0 unresolved")
+    print(f"{len(seen):,} jobs, {totals['checks']:,} recorded checks, 0 unresolved")
+
+
+def log_bounds(n):
+    """Enclose ln(n) for n = 2 or 3 using exact rational arithmetic."""
+    z = Fraction(n - 1, n + 1)
+    # ln(n) = 2 (z + z^3/3 + z^5/5 + ...). Replacing each remaining
+    # denominator by 129 gives a geometric upper bound on the tail.
+    lower = 2 * sum(z**j / j for j in range(1, 129, 2))
+    tail = 2 * z**129 / (129 * (1 - z**2))
+    return lower, lower + tail
+
+
+def check_bound(bound):
+    p, q = 766512153894657, 483615324366283
+    P, Q = bound["halvings"], bound["odd_steps"]
+    low2, high2 = log_bounds(2)
+    low3, high3 = log_bounds(3)
+    require(p * high2 < q * low3, "Lower endpoint must be below log2(3)")
+    require(Q * high3 < P * low2, "Upper endpoint must be above log2(3)")
+    require(q * P - p * Q == 1, "Wrong determinant")
+    require(Q + P == bound["ordinary_steps"], "Wrong period")
+    print("p/q < log2(3) < P/Q and qP - pQ = 1")
+    print(f"Given h/k <= P/Q, the lower bound is {Q:,} + {P:,} = {Q + P:,} ordinary steps")
+
+    # For k+h below 2(P+Q), the determinant identity forces u = 1.
+    # The ratios (P+vp)/(Q+vq) decrease with v. Test both sides of
+    # the cutoff without rounding either logarithm.
+    require((P + 3 * p) * low2 > (Q + 3 * q) * high3, "v = 3 must pass")
+    require((P + 4 * p) * high2 < (Q + 4 * q) * low3, "v = 4 must fail")
+    print(f"Below {2 * (P + Q):,} steps the ratio permits these counts:")
+    for v in range(4):
+        k, h = Q + v * q, P + v * p
+        require(q * h - p * k == 1 and P * k - Q * h == v, "Wrong coordinates")
+        require(k + h < 2 * (P + Q), "Outside the stated interval")
+        print(f"  {k:,} odd + {h:,} halvings = {k + h:,}")
 
 
 def main():
@@ -60,11 +96,7 @@ def main():
     files = receipt["public_sha256"]
     read("CycleBound.lean", files["CycleBound.lean"])
     check_jobs(read("jobs.csv", files["jobs.csv"]), receipt)
-    bound = receipt["bound"]
-    k, h = bound["odd_steps"], bound["halvings"]
-    require(h * 483615324366283 - k * 766512153894657 == 1, "Wrong determinant")
-    require(k + h == bound["ordinary_steps"], "Wrong period")
-    print(f"{k:,} odd steps + {h:,} halvings = {k+h:,} ordinary steps")
+    check_bound(receipt["bound"])
 
 
 if __name__ == "__main__":

@@ -2,38 +2,68 @@
 
 Rahil Banthia · 17 December 2026
 
-Any positive cycle other than $1\to4\to2\to1$ would take at least **11,115,567,857,750,527 ordinary steps** to go around once. The [previous bound here](https://github.com/anotb/collatz-density/blob/d173672f48ab3c227841e944948ad4d9797c09fe/README.md#restrictions-on-a-nontrivial-cycle) was 3,614,802,988,184,887.
+[Research note (PDF)](period.pdf) · [Lean proof](proof/) · [Computation](receipt.json) · [BibTeX](period.bib)
 
-| Operation | Minimum count |
-|:---|---:|
-| $x\mapsto 3x+1$ for odd $x$ | 4,300,088,629,776,831 |
-| $x\mapsto x/2$ for even $x$ | 6,815,479,227,973,696 |
+A positive Collatz cycle other than 1 → 4 → 2 → 1 would take at least **11,115,567,857,750,527 ordinary steps** to go around once. An odd step and the halving that follows count as two.
 
-The bound applies regardless of the smallest or largest number in the cycle.
+## Four possible lengths
 
-## Where the number comes from
+Below **22,231,135,715,501,054** steps, only four lengths survive the calculation. Each fixes the number of odd steps and halvings exactly.
 
-Write $k$ for the number of odd steps and $h$ for the number of halvings. The computation gives the upper bound below. The lower bound follows from the $+1$ in every odd step. To get back to the start we need $3^k<2^h$.
+| Ordinary steps | Odd steps | Halvings |
+|---:|---:|---:|
+| **11,115,567,857,750,527** | 4,300,088,629,776,831 | 6,815,479,227,973,696 |
+| **12,365,695,336,011,467** | 4,783,703,954,143,114 | 7,581,991,381,868,353 |
+| **13,615,822,814,272,407** | 5,267,319,278,509,397 | 8,348,503,535,763,010 |
+| **14,865,950,292,533,347** | 5,750,934,602,875,680 | 9,115,015,689,657,667 |
+
+![Four possible periods, followed by a gap of more than 7.36 quadrillion steps. The labels are rounded.](note/periods.png)
+
+Whether a cycle exists at any of these lengths is open. The [Lean theorem](proof/CycleResult.lean#L142-L165) applies however high a cycle climbs.
+
+## How the calculation works
+
+Suppose two paths meet. From then on they visit the same numbers. We use the shorter paths into a hypothetical cycle to constrain the balance between odd steps and halvings all the way around it. [Figure 2 in the note](period.pdf#page=4) shows where the paths can meet.
+
+Write $k$ for the number of odd steps and $h$ for the number of halvings. Let $Q$ and $P$ be the odd count and halving count in the first row. The [main step in Lean](proof/CycleResult.lean#L94-L107) proves
 
 $$
-\frac{766512153894657}{483615324366283}
-< \frac{h}{k} \le
-\frac{6815479227973696}{4300088629776831}.
+\frac{h}{k} \le \frac{P}{Q}.
 $$
 
-The cross products differ by exactly one. No fraction in this interval can have a smaller denominator than the one on the right. Its numerator is also the smallest possible. Adding them gives the period bound.
+It uses two inputs.
 
-## What you can check
+- [Bařina verified convergence below $2^{71}$](https://doi.org/10.1007/s11227-025-07337-0). Here we need only that every odd integer $1\lt x\lt 2^{64}$ eventually falls below its starting value.
+- [Seven batches of tests](proof/CycleResult.lean#L17-L35) ask whether selected starts go below $2^{48}$ within 2,048 shortcut steps. A shortcut combines an odd step and its first halving. The 4,595 CPU and GPU jobs recorded **39,052,455,425,844 checks** with zero unresolved cases. A start can occur in several checks.
 
-The upper bound uses descent for odd starts $1<x<2^{64}$, covered by [David Bařina’s verification](https://doi.org/10.1007/s11227-025-07337-0), and seven batches of finite checks. Across 4,595 GPU and CPU jobs, all 39,052,455,425,844 return checks cleared. A start can occur in more than one check.
+Lean proves the implication from those inputs. The trajectory checks ran separately.
 
-[CycleBound.lean](CycleBound.lean) proves the period bound from the upper inequality, including the comparison of powers on the left. [check.py](check.py) verifies the [job list](jobs.csv) against the [receipt](receipt.json). From this directory, with Python 3 and Lean installed through elan, run
+## Why only four
+
+One lap sends $x$ to $(3^k x+c)/2^h$. The $+1$ terms make $c$ positive, so returning to $x$ requires $3^k\lt 2^h$. Taking $p=766512153894657$ and $q=483615324366283$ gives
+
+$$
+\frac{p}{q} \lt \log_2 3 \lt \frac{h}{k} \le \frac{P}{Q}.
+$$
+
+The cross products differ by one, $qP-pQ=1$. Put $u=qh-pk$ and $v=Pk-Qh$. These are integers with $u\ge 1$ and $v\ge 0$. Expanding gives
+
+$$
+k=Qu+qv,\qquad h=Pu+pv.
+$$
+
+So the period is at least $P+Q$. Below twice that, $u$ must be 1. Each increase of $v$ adds exactly **1,250,127,478,260,940** steps. At $v=4$ the ratio $(P+4p)/(Q+4q)$ falls below $\log_2 3$ and keeps decreasing. That leaves $v=0,1,2,3$.
+
+## Checking the result
+
+The [proof guide](proof/) gives the Lean build instructions. For a quick check of the arithmetic and the [job list](jobs.csv), run
 
 ~~~sh
-python check.py
-lean +leanprover/lean4:v4.35.0-rc2 CycleBound.lean
+python cycles/check.py
 ~~~
 
-Each job covers a half-open range of rows within its batch. The checker verifies that each batch has no gaps or overlaps, that all receipt hashes are distinct and that the counts agree.
+The script uses exact fractions because the endpoints look identical in double precision. It checks the job ranges, totals and hashes against the [receipt](receipt.json). It does not rerun the trajectories. [CycleBound.lean](CycleBound.lean) gives a short, standalone proof of the lower bound once the ratio inequality is known.
 
-The full Lean deduction of the upper inequality from the scan conditions passed local kernel replay. The receipt records hashes of that proof and the original reports. Reproducing that step and the device runs requires the private proof and scan files.
+## Earlier bounds
+
+[Bařina, §6](https://link.springer.com/article/10.1007/s11227-025-07337-0) reported 355,504,839,929 ordinary steps in 2025. The [previous bound in this repository](https://github.com/anotb/collatz-density/blob/d173672f48ab3c227841e944948ad4d9797c09fe/README.md#restrictions-on-a-nontrivial-cycle) was 3,614,802,988,184,887.

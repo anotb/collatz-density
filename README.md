@@ -18,6 +18,8 @@ Our latest calculation brings the denominator down to $2^{180{,}300}$ (**54,276 
 
 An ordinary step takes an odd $n$ to $3n+1$ and halves an even $n$. A **shortcut** combines an odd step with its first halving. A **Syracuse step** goes from one odd number to the next.
 
+**Cycles.** Any second positive cycle would need at least **11,115,567,857,750,527 ordinary steps**. Below twice that, [only four lengths are possible](cycles/#four-possible-lengths).
+
 ## Results
 
 Each row gives a lower bound $1/D$. Smaller $D$ means more starts guaranteed to reach 1. The [first paper](collatz-density.pdf) defines $K$ as the least integer with $D\le 2^{2^{2^K}}$.
@@ -73,7 +75,7 @@ If the fraction of starts that go below **one fixed threshold** tends to 100%, [
 
 ### Restrictions on a nontrivial cycle
 
-The [new calculation](cycles/) more than triples the [previous bound of 3,614,802,988,184,887 ordinary steps](https://github.com/anotb/collatz-density/blob/d173672f48ab3c227841e944948ad4d9797c09fe/README.md#restrictions-on-a-nontrivial-cycle).
+[Research note (PDF)](cycles/period.pdf) · [Lean proof](cycles/proof/) · [Four possible lengths](cycles/#four-possible-lengths) · [Computation](cycles/receipt.json)
 
 | For any positive cycle other than $4\to2\to1\to4$ | Necessary bound |
 |:---|---:|
@@ -81,7 +83,9 @@ The [new calculation](cycles/) more than triples the [previous bound of 3,614,80
 | Largest value | Above $2^{112}$ |
 | Local minima on the shortcut map | At least **213** |
 
-Lean proves the period and peak bounds from our computations and [Bařina’s verification below $2^{71}$](https://pcbarina.fit.vutbr.cz/).
+The period bound more than triples the [earlier result of 3,614,802,988,184,887 steps](https://github.com/anotb/collatz-density/blob/d173672f48ab3c227841e944948ad4d9797c09fe/README.md#restrictions-on-a-nontrivial-cycle). Below **22,231,135,715,501,054** steps, the counts of odd steps and halvings leave [just four possibilities](cycles/#four-possible-lengths). The last is 14,865,950,292,533,347 steps.
+
+The [Lean proof](cycles/proof/CycleResult.lean#L94-L165) derives both length results from [Bařina’s small-start verification](https://doi.org/10.1007/s11227-025-07337-0) and seven batches of return tests. The CPU and GPU runs recorded 39,052,455,425,844 checks with zero unresolved cases.
 
 The peak bound also holds repeatedly on any path that never reaches 1. A loop could dip below $2^{112}$ and climb back above it.
 
@@ -141,14 +145,14 @@ Section 7 of [Cinna Davis’s notes](https://github.com/1337isnot1337/collatz) g
 
 ## Citation
 
-- R. Banthia, *A lower bound on the length of a Collatz cycle*, 2026. [Computation and Lean](cycles/)
+- R. Banthia, *A lower bound on the length of a Collatz cycle*, 2026. [PDF](cycles/period.pdf) · [LaTeX](cycles/note/period.tex) · [BibTeX](cycles/period.bib) · [Lean](cycles/proof/)
 - R. Banthia, *Fourier cancellation and entropy in the Collatz inverse tree*, 2026. [PDF](additive-routing/collatz-routing.pdf) · [LaTeX](additive-routing/collatz-routing.tex) · [BibTeX](additive-routing/collatz-routing.bib)
 - R. Banthia, *An improved explicit positive-density theorem for the Collatz problem*, 2026. [PDF](collatz-density.pdf) · [LaTeX](main.tex)
 
 ## Use of AI
 
-Rahil Banthia directed the research. OpenAI’s GPT developed the Fourier and entropy arguments, wrote the Lean proofs and helped write the papers. Claude and Gemini also contributed to the first paper. GPT and Claude reviewed the arguments. [The formalization record](https://github.com/anotb/collatz-density-local/blob/11411b546e6fe269463730e0ff381ae435297b89/formalization.yaml) gives details.
+Rahil Banthia directed the research. OpenAI’s GPT developed the Fourier, entropy and cycle arguments, wrote the Lean proofs and helped write the papers. Claude and Gemini also contributed to the first density paper. GPT and Claude reviewed the density arguments. [The formalization record](https://github.com/anotb/collatz-density-local/blob/11411b546e6fe269463730e0ff381ae435297b89/formalization.yaml) gives details.
 
 ## License
 
-Both papers and [the chart of earlier bounds](figures/bounds.png) are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The scripts under `anc/` and `figures/` are licensed under [Apache-2.0](LICENSE). Each Lean package carries its own license.
+The papers, research note and figures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The scripts under `anc/` and `figures/` are licensed under [Apache-2.0](LICENSE). Each Lean package carries its own license.

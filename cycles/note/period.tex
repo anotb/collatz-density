@@ -1,0 +1,375 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[top=0.93in,bottom=0.96in,left=1.04in,right=1.04in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,microtype,booktabs,xcolor}
+\definecolor{inkblue}{RGB}{24,67,96}
+\usepackage[colorlinks=true,linkcolor=inkblue,citecolor=inkblue,urlcolor=inkblue,
+ pdfauthor={Rahil Banthia},
+ pdftitle={A lower bound on the length of a Collatz cycle},
+ pdfsubject={A computer-assisted bound on the ordinary period of a nontrivial positive cycle}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\NN}{11{,}115{,}567{,}857{,}750{,}527}
+\newcommand{\library}[2]{\href{https://github.com/anotb/collatz-density/blob/main/cycles/proof/src/#1.lean}{\texttt{#2}}}
+\newcommand{\result}[1]{\href{https://github.com/anotb/collatz-density/blob/main/cycles/proof/CycleResult.lean}{\texttt{#1}}}
+\newcommand{\repo}[2]{\href{https://github.com/anotb/collatz-density/blob/main/cycles/#1}{#2}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\setlength{\parindent}{1.25em}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries A lower bound on the length of a Collatz cycle\par}
+\vspace{8pt}
+Rahil Banthia \quad $\cdot$ \quad 17 December 2026
+\end{center}
+\noindent
+How long would it take to go once around a second Collatz cycle? Count
+$3x+1$ and the halving that follows as separate steps. The familiar cycle
+$1\to4\to2\to1$ takes three. Any other positive cycle would need more
+than eleven quadrillion.
+
+\begin{theorem}\label{thm}
+Assume descent for odd starts $1<x<2^{64}$ and the seven finite return tests
+in Section~\ref{data}. In a nontrivial positive cycle let $k$ count odd steps
+and $h$ count halvings. Then
+\[
+ k\ge Q=4{,}300{,}088{,}629{,}776{,}831,\qquad
+ h\ge P=6{,}815{,}479{,}227{,}973{,}696.
+\]
+In particular the period is at least $N=P+Q=\NN$.
+\end{theorem}
+\noindent
+Ba\v{r}ina's verification below $2^{71}$ supplies the first input~\cite{barina}.
+The second comes from a computation with $39{,}052{,}455{,}425{,}844$ return
+checks. The \result{Lean proof} derives the theorem from these two inputs.
+It places no upper limit on the largest member of the cycle.
+
+\section{A gap in the possible lengths}
+One circuit sends $x$ to $(3^k x+c)/2^h$ with $c>0$, since at least one
+step adds 1. Thus $3^k<2^h$. The difficult inequality is the one on the
+right below. Sections~\ref{score}--\ref{data} explain its proof.
+\begin{equation}\label{interval}
+ \frac pq < \log_2 3 < \frac hk \le \frac PQ,\qquad
+ p=766512153894657,\quad q=483615324366283.
+\end{equation}
+The fractions are neighbours, $qP-pQ=1$. As in the continued fraction
+approach to cycle lengths~\cite{eliahou}, the narrow interval has a strong
+integer consequence. Put $u=qh-pk$ and $v=Pk-Qh$. Then
+\begin{equation}\label{coords}
+ (k,h)=u(Q,P)+v(q,p),\qquad u\ge1,\quad v\ge0.
+\end{equation}
+This proves Theorem~\ref{thm} given \eqref{interval}. We can say more.
+
+\begin{corollary}\label{four}
+Below $2N=22{,}231{,}135{,}715{,}501{,}054$ a period must be one of
+\[
+\begin{array}{rr}
+11{,}115{,}567{,}857{,}750{,}527,&12{,}365{,}695{,}336{,}011{,}467,\\
+13{,}615{,}822{,}814{,}272{,}407,&14{,}865{,}950{,}292{,}533{,}347.
+\end{array}
+\]
+\end{corollary}
+\begin{proof}
+The rational $(P+4p)/(Q+4q)$ is below $\log_2 3$. Comparing it with
+$h/k$ gives $v<4u$. Below $2N$, \eqref{coords} forces $u=1$, so the length is $N+v(p+q)$. The bounds in
+\library{LogIntervals}{LogIntervals} also put $(P+3p)/(Q+3q)$ above
+$\log_2 3$, so all four pass the ratio test.
+\end{proof}
+\begin{center}
+\includegraphics[width=\linewidth]{periods.pdf}
+\end{center}
+\noindent{\small\textbf{Figure 1.} Each dot represents a pair of step counts
+allowed by \eqref{interval}. The labels are rounded. Whether any such cycle
+exists is open.}
+
+\newpage
+\section{A score for a path into the cycle}\label{score}
+Write $T(x)=x/2$ for even $x$ and $T(x)=(3x+1)/2$ for odd $x$.
+Following $T$ once around the cycle takes exactly $h$ steps. Start at
+an odd member $x$ and put $x_i=T^i x$. Write $J_i(z)$ for the number
+of odd inputs in the first $i$ steps from $z$, and $J_i=J_i(x)$.
+Thus $J_h=k$.
+
+Consider \emph{all} positive integers that eventually join this cycle.
+The least one is odd, since an even one would halve to a smaller one.
+It exceeds 1, so the small descent hypothesis puts it at or above
+$2^{64}$. This gives us a lower bound even for paths entering from
+outside the cycle. Also $3\nmid x_i$ throughout, since an odd step
+leaves a nonzero residue modulo 3 and halving preserves this property.
+
+\subsection*{Correcting the height}
+For the rest of the proof set
+\[
+ P_0=P-8p=683381996816440,\qquad Q_0=Q-8q=431166034846567.
+\]
+A halving subtracts one from $\log_2 x_i$. An odd shortcut adds
+$\log_2 3-1$ and a small extra term from the $+1$. Subtract the main change,
+using $P_0/Q_0$ in place of $\log_2 3$, and scale by $Q_0$. This gives
+\[
+ b_i=Q_0\log_2 x_i+Q_0i-P_0J_i.
+\]
+A \emph{history} of $x_i$ is a pair $(z,s)$ with $3\nmid z$, $0\le s\le16$
+and $T^s z=x_i$. Such a path arrives with its own odd count. Put
+$r=J_i-J_s(z)$ and define
+\begin{equation}\label{history}
+ F_i(z,s)=Q_0\log_2(z-3/2)+Q_0(i-s)-P_0r,\qquad
+ D_i=\min_{(z,s)}\fl{F_i(z,s)}.
+\end{equation}
+The empty history $(x_i,0)$ is available and $z\le 2^s x_i$, so the minimum
+exists. This choice lets us compare paths that reach the same integer.
+
+\begin{lemma}[Prefix bound]\label{prefix}
+For $j\ge i$ and $\beta=1+10^{-8}$,
+\[
+ D_i\le b_i,\qquad b_j<D_i+\beta,\qquad D_j\le D_i+1.
+\]
+\end{lemma}
+\noindent
+The empty history gives the first inequality. To see what the second one
+requires, put $\ell=(\ln 2)/Q_0$ and $\eta=P_0\ell-\ln 3$. Then
+\[
+ \ell(b_j-b_i)=
+ \sum_{\substack{i\le t<j\\x_t\ {\rm odd}}}
+ \ln\!\left(1+\frac1{3x_t}\right)-\eta(J_j-J_i).
+\]
+Batch A bounds the right side by strictly less than
+$\ell(D_i+1-b_i)+600119\eta$. This is the finite estimate proved in
+\library{OpenPrefix}{OpenPrefix.any\_prefix}, applied from $x_i$.
+Since $0<600119\eta<10^{-8}\ell$, the second inequality follows.
+Integrality gives the third. See \library{BoundedClock}{BoundedClock}
+for the full deduction.
+
+\medskip
+\noindent
+In particular, once $D_i$ falls by eight, it can recover at most one
+of those eight units at any future time. We next show how to force
+the fall repeatedly.
+
+\newpage
+\section{Eight units per block}\label{block}
+Here is the step that improves $P_0/Q_0$ to $P/Q$. Whenever we
+restart on the cycle, we compute $J_i,b_i,F_i,D_i$ relative to the new start.
+\begin{lemma}[Drop]\label{drop}
+Suppose $Q_0$ divides the integer $K$ and $b_0<K+\beta$.
+Then $D_i\le K-8$ at some time with $J_i<Q$.
+\end{lemma}
+
+\subsection*{Why eight is the right number}
+First grant Lemma~\ref{drop}. Say $(K,c)$ is aligned if $Q_0\mid K+P_0c$
+and there is a time $i$ with $J_i\le c$ and $D_i\le K$. We can start with
+$K=D_0$ and some $0\le c<Q_0$, since $qP_0-pQ_0=1$.
+
+Choose a time $a\ge i$ with $J_a=c$. It exists because each lap has
+an odd step. Lemma~\ref{prefix} gives $b_a<K+\beta$. Starting again
+at $x_a$ subtracts the integer $Q_0a-P_0c$ from the scores and from
+the level $K$. The new level is a multiple of $Q_0$, exactly as
+Lemma~\ref{drop} requires. Thus we reach a score at most $K-8$ before
+the original odd count reaches $c+Q$. The identity
+\[
+ P_0 Q-Q_0 P=8
+\]
+makes $(K-8,c+Q)$ aligned again. This is why we can keep going without
+paying a rounding loss at each restart.
+
+\subsection*{From a drop to a period}
+Let $w=P_0 k-Q_0 h$. A full lap returns to the same set of histories, so
+it reduces $D$ by exactly $w$. Go around $10Q$ times. The final odd
+count is $10Qk$, and the final score is $D_0-10Qw$.
+
+Starting from $(D_0,c)$, use $10k-1$ successive drops. They fit, since
+$c+(10k-1)Q<10Qk$. At the last drop $D$ is at most $D_0-8(10k-1)$.
+Lemma~\ref{prefix} allows a rise of at most one between there and the
+endpoint. Consequently
+\[
+ D_0-10Qw\le D_0-8(10k-1)+1,\qquad
+ Qw\ge 8k-\frac9{10}.
+\]
+Both $Qw$ and $8k$ are integers. So $Qw\ge 8k$, which gives
+\[
+ Q_0(Pk-Qh)=Qw-8k\ge0.
+\]
+This is the upper bound in \eqref{interval}. The formal proof in
+\library{LeadSwitch}{LeadSwitch.rate\_from} uses the same argument
+with a different number of laps.
+
+\subsection*{What remains to check}
+To prove Lemma~\ref{drop} we follow a succession of short incoming paths.
+Each one must either have a successor or supply a start that the
+finite computation found to descend below $2^{48}$. That second
+possibility is incompatible with the lower bound on all incoming
+paths from Section~\ref{score}.
+
+\newpage
+\section{When two paths meet}\label{local}
+Fix $K$ as in Lemma~\ref{drop}. For integers $M>0$ and $E$, call a history
+a \emph{contact} at time $i$ if
+\begin{equation}\label{contact}
+ F_i(z,s)-K < 1+\frac{E-r}{M},\qquad r=J_i-J_s(z).
+\end{equation}
+The right side decreases with $r$. The test for this history uses row
+$r+16$, which lies between $J_i$ and $J_i+16$.
+
+\subsection*{Why a contact has a successor}
+Suppose there is no further contact with the same parameters in the
+next 120 shortcuts. At time $i$ choose a contact of least ordinary
+length $s+J_s(z)$. Look at the first $j\le120$ shortcuts from $z$.
+Another path, from $y$ in $t\le\min(j,16)$ shortcuts with $3\nmid y$,
+may meet it at $T^t y=T^j z$.
+
+\begin{center}
+\includegraphics[width=\linewidth]{histories.pdf}
+\end{center}
+\noindent{\small\textbf{Figure 2.} If the path from $y$ takes fewer ordinary
+steps to the meeting and satisfies the comparison there, it contradicts
+minimality on the left or gives a later contact on the right. A meeting
+at arrival belongs to the first case.}
+
+\medskip
+\noindent
+More precisely, set $R=MQ_0$, $A=MP_0-1$,
+$H(z)=\fl{R\log_2(z-3/2)}$ and $a=MK+M+E+Ar-R(i-s)$.
+Then \eqref{contact} says $H(z)<a$. Every meeting as above with
+$t+J_t(y)<j+J_j(z)$ must satisfy
+\begin{equation}\label{test}
+ H(y)+A J_t(y)-Rt\ \ge\ a+A J_j(z)-Rj .
+\end{equation}
+Indeed, if this fails and $j\le s$, append the common $s-j$ steps to
+the path from $y$. Its length in shortcuts is at most $s$, and
+substitution in \eqref{contact} gives a cheaper contact at $i$.
+If $j>s$, the failure gives a contact at $i+j-s$.
+
+This is the local condition \library{BoundedSlope}{Strong120}. Since
+$Q_0\mid K$, the residue of $a$ modulo $R$ is just
+$(M+E+Ar)\bmod R$. For the parameters and rows in Section~\ref{data},
+the Lean proofs in \library{BoundedBlock}{BoundedBlock} and
+\library{LeadSwitch}{LeadSwitch.no\_source\_from} show that a source $z$
+with $H(z)<a$ satisfying \eqref{test} would be selected for a return check.
+For example, \library{EightCap}{EightCap.integer\_cap} forces
+$z<2^{105}+3$ on the second comparison. The tests give a value below
+$2^{48}$, impossible for any start feeding the cycle. Thus a new contact
+must occur within 120 shortcuts whenever the relevant rows are covered.
+
+\newpage
+\section{The finite calculation}\label{data}
+\subsection*{Changing the comparison}
+Put $L=2200000005500000$. Use the following two choices in \eqref{contact}.
+The row intervals include the left endpoint and exclude the right.
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Batches & $M$ & $E$ & Rows\\
+\midrule
+B--E & $550000000000000$ & $5500000$ & $[0,L+16)$\\
+F--G & $520709556953927$ & $134412174145279$ & $[L,Q-120)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{proof}[Proof of Lemma~\ref{drop}]
+On the first line the empty history at zero gives a contact because
+$1+E/M=\beta$. Continue while $J_i<L$. All relevant rows lie in
+$[0,L+16)$. The odd count grows without bound and increases by at most
+120 per jump. The first contact across the boundary thus has
+$L\le J_i\le L+119$.
+
+Write $(M',E')$ for the second line. The same history still qualifies,
+since
+\[
+ \frac{E-r}{M}\le\frac{E'-r}{M'}\quad\text{for}\quad
+ r\le\fl{\frac{ME'-M'E}{M-M'}}=2523918562778869.
+\]
+Now $J_i<Q$. At any contact on this second line, either $D_i\le K-8$
+or every history has $F_i\ge K-7$. In the latter case \eqref{contact}
+implies $r<8M'+E'=Q-136$. Hence $L\le J_i\le r+16<Q-120$.
+The row is covered and the next contact still has $J_i<Q$. This
+cannot continue forever with bounded odd count, proving the drop.
+\end{proof}
+
+\subsection*{Why one integer per scale suffices}
+We can see the effect of the first two shortcuts directly. Let
+$Y=2^{a/R}$ and $\lambda=2^{A/R}>3$ for either line of the table.
+The condition $H(z)<a$ gives $z-3/2<Y$. In \eqref{test}, let $y=T^jz$
+and $t=0$. At $j=1$ an even $z$ would give $z-3\ge Y$, which is
+impossible. For odd $z$ we obtain
+\[
+ 3z-2\ge \lambda Y,\qquad z-\tfrac32<Y<z-\tfrac23.
+\]
+This interval has width $5/6$. It also gives a finite cap,
+$(\lambda-3)(z-3/2)<5/2$. If $z\equiv1\bmod 4$, its second step
+halves, and \eqref{test} with $j=2$ gives $3z-5\ge\lambda Y$.
+But $\lambda Y>3(z-3/2)>3z-5$. Thus $z\equiv3\bmod 4$.
+
+The inequality $\lambda>3$ used here follows for both choices of $M$
+by substituting the bounds on $\ln 2$ and $\ln 3$ in
+\library{LogIntervals}{LogIntervals}.
+
+For a fixed row and scale, $Y$ is fixed. If there is a candidate at
+all it must be $4\fl{Y/4}+3$. This explains why a finite table can
+cover sources of many different sizes without visiting every integer.
+
+\newpage
+\section*{The return checks}
+
+Write $a=(b+1)R+\rho$ with $0\le\rho<R$. The row supplies $\rho$ and
+the scale supplies $b$. This gives $Y=2^{b+1+\rho/R}$. Batch A uses
+$R=Q_0$ and all residues. The tables give integers $U<2^{128}$ with
+\[
+ (U-64)^R\le2^{127R+\rho}\le U^R .
+\]
+For the two comparisons, $U/2^{128-b}$ lies between $Y/4$ and
+$Y/4+2^{-19}$ since $b\le103$. If $z=4d+3$ passes the first two
+steps then $d+3/8<Y/4<d+7/12$, leaving plenty of room to round
+down. Put $m=\fl{U/2^{120-b}}$ and
+$z=4\fl{m/256}+3$. The filters in \result{ReturnChecks} select which
+of these starts must attain $T^j z<2^{48}$ for some $0\le j\le2048$.
+\begin{center}
+\begin{tabular}{@{}lcrrr@{}}
+\toprule
+Batches & $b$ & Rows & Jobs & Return checks\\
+\midrule
+A & 47--96 & 431,166,034,846,567 & 485 & 15,885,660,164,838\\
+B--E & 47--100 & 2,200,000,005,500,016 & 2,199 & 13,431,755,691,287\\
+F--G & 63--103 & 2,100,088,624,276,711 & 1,911 & 9,735,039,569,719\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+The \repo{jobs.csv}{job list} records zero unresolved checks. A start may
+occur more than once. The two comparisons share 16 row indices but
+use different residues. Lean verifies the reduction from these finite
+tests to the period bound. The CPU and GPU evaluations supply the test
+outcomes.
+
+\subsection*{Context and sources}
+Eliahou~\cite{eliahou} used rational approximation to constrain the
+length of a cycle. Hercher~\cite{hercher} studied how many times it
+would change from falling to rising. These counts are different.
+Ba\v{r}ina~\cite[\S6]{barina} reported a lower bound of
+$355{,}504{,}839{,}929$ in ordinary steps. The
+\href{https://github.com/anotb/collatz-density/tree/d173672f48ab3c227841e944948ad4d9797c09fe}{earlier calculation in this project}
+gave $3{,}614{,}802{,}988{,}184{,}887$.
+
+The formal statements are \result{Collatz.cycle\_length} and
+\result{Collatz.first\_four}. The
+\repo{proof/README.md}{proof guide} connects the tests to the
+\repo{receipt.json}{computation record}. The detailed estimates for the
+prefix bound and the local filters are given in the Lean files linked
+in Sections~\ref{score} and~\ref{local}.
+
+\medskip
+\noindent{\small Rahil Banthia directed the research. OpenAI's GPT developed the argument, wrote the Lean proofs and helped prepare this note.}
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\bibitem{barina}
+D. Ba\v{r}ina, \href{https://doi.org/10.1007/s11227-025-07337-0}{Improved verification limit for the convergence of the Collatz conjecture},
+\emph{J. Supercomput.} \textbf{81} (2025), article 810.
+\bibitem{eliahou}
+S. Eliahou, \href{https://doi.org/10.1016/0012-365X(93)90052-U}{The $3x+1$ problem: new lower bounds on nontrivial cycle lengths},
+\emph{Discrete Math.} \textbf{118} (1993), 45--56.
+\bibitem{hercher}
+C. Hercher, \href{https://cs.uwaterloo.ca/journals/JIS/VOL26/Hercher/hercher5.html}{There are no Collatz $m$-cycles with $m\le91$},
+\emph{J. Integer Seq.} \textbf{26} (2023), article 23.3.5, with corrigendum.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -17,6 +17,14 @@ preferred-citation:
   year: 2026
   url: "https://github.com/anotb/collatz-density/blob/main/additive-routing/collatz-routing.pdf"
 references:
+  - type: report
+    title: "A lower bound on the length of a Collatz cycle"
+    authors:
+      - family-names: Banthia
+        given-names: Rahil
+    year: 2026
+    date-released: 2026-12-17
+    url: "https://github.com/anotb/collatz-density/blob/main/cycles/period.pdf"
   - type: article
     title: "An improved explicit positive-density theorem for the Collatz problem"
     authors:
