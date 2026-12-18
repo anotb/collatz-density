@@ -36,7 +36,7 @@ Each row gives a lower bound $1/D$. Smaller $D$ means more starts guaranteed to 
 | 8 | $1/2^{2^{253}}$ | [Lean 4](https://github.com/anotb/collatz-density-local/tree/5923aba8dfe748ceb39659bfe8f174524b462c99) |
 | 7 | $1/2^{2^{128}}$ | [Lean 4](https://github.com/anotb/collatz-density-local/tree/c0aeca6505e1321f2a0dcb755c075cf90b7c8e88) |
 | 6 | $1/2^{2^{64}}$ | [Lean 4](https://github.com/anotb/collatz-density-local/tree/f0f8127b470cc04accb512cb0afad719eb4f3ae0) |
-| 5 | $1/2^{2^{32}}$ | [Lean 4](https://github.com/anotb/collatz-density-local/tree/0571e7e7dc36bbb10bb3e2e3b3dd17a5909dc60a) |
+| 5 | $1/2^{2^{32}}$ | [Lean 4](https://github.com/anotb/collatz-density-local/tree/0571e7e7dc36bbb10bb3e2e3b3dd17a5909dc60a) · [Palomar](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-13-000034&version=2) |
 | 5 | $1/2^{862{,}127{,}422}$ | [Lean 4](https://github.com/anotb/collatz-density-local/tree/aeca071a5b02e89c5947f41018f67d0acfd660b0) |
 | 5 | $\mathbf{1/2^{414{,}806}}$ | [Lean 4](https://github.com/anotb/collatz-density-local/tree/11411b546e6fe269463730e0ff381ae435297b89) |
 
