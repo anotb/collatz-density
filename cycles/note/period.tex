@@ -83,6 +83,72 @@ allowed by \eqref{interval}. The labels are rounded. Whether any such cycle
 exists is open.}
 
 \newpage
+\section{How the lower bound grew}\label{progress}
+Ba\v{r}ina reported a lower bound of $355{,}504{,}839{,}929$ ordinary
+steps~\cite[\S6]{barina}. Table~\ref{milestones} traces the calculation
+from that benchmark. The final bound is about $31{,}267$ times as large.
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\caption{Lower bounds for one circuit. Each row gives the earliest
+length allowed at that stage. Batches A through G are cumulative.}\label{milestones}
+\medskip
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Calculation & Minimum odd steps & Minimum ordinary steps\\
+\midrule
+Ba\v{r}ina (2025) & & 355,504,839,929\\
+First crossing test & 890,638,885,193 & 2,302,268,119,908\\
+Second crossing test & 11,571,718,688,839 & 29,912,458,879,543\\
+\midrule
+Short histories (A) & 431,166,034,846,567 & 1,114,548,031,663,007\\
+Through B & 914,781,359,212,850 & 2,364,675,509,923,947\\
+Through C & 1,398,396,683,579,133 & 3,614,802,988,184,887\\
+Through D & 1,882,012,007,945,416 & 4,864,930,466,445,827\\
+Through E & 2,365,627,332,311,699 & 6,115,057,944,706,767\\
+\midrule
+F and first 195 jobs of G & 2,849,242,656,677,982 & 7,365,185,422,967,707\\
+F and first 669 jobs of G & 3,332,857,981,044,265 & 8,615,312,901,228,647\\
+F and first 1,142 jobs of G & 3,816,473,305,410,548 & 9,865,440,379,489,587\\
+All seven batches & 4,300,088,629,776,831 & \textbf{11,115,567,857,750,527}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+Angeltveit~\cite[p.~2]{angeltveit} identified the first target as a
+consequence of a prospective verification below $2^{75}$. Our route
+tested starts just below a power of two with a fractional exponent.
+For each of the first two crossing tests let $d$ be the odd count in
+the table. The test selects odd $z$ coprime to 3 with
+\[
+ 0<2^{b+r/d}-z<\tfrac13,\qquad 0\le r<d,\quad 48\le b<B,
+\]
+where $B=79$ and $88$, respectively. These were separate runs. The
+corresponding implications are \library{OrdinaryBounds}{standard79}
+and \library{OrdinaryBounds}{standard88}. The proof of Theorem~\ref{thm}
+starts afresh with batch A.
+
+\subsection*{Why the last eight increases are identical}
+Put $P_j=P-(8-j)p$ and $Q_j=Q-(8-j)q$ for $0\le j\le8$.
+Batch A gives $h/k\le P_0/Q_0$ by applying Lemma~\ref{prefix} over
+two laps. Each further stage forces another unit of decrease in the
+score defined in Section~\ref{score}. Replacing eight by $j$ in
+Section~\ref{block} gives $h/k\le P_j/Q_j$ since $P_0Q_j-Q_0P_j=j$.
+As $qP_j-pQ_j=1$, the argument of Section~1 gives
+\[
+ \text{period}\ \ge P_j+Q_j=P_0+Q_0+j\cdot1{,}250{,}127{,}478{,}260{,}940.
+\]
+The same increment separates the four lengths on the first page.
+
+For $1\le j\le4$, the first comparison in Section~\ref{data} needs rows
+below $jM+E+16$. For $5\le j\le8$, the second needs rows from $L$ up
+to but excluding $jM'+E'+16$. In each case the endpoint plus 120 is
+at most $Q_j$. Counting complete jobs up to those endpoints gives the
+last eight rows of the table.
+
+\newpage
 \section{A score for a path into the cycle}\label{score}
 Write $T(x)=x/2$ for even $x$ and $T(x)=(3x+1)/2$ for odd $x$.
 Following $T$ once around the cycle takes exactly $h$ steps. Start at
@@ -342,11 +408,9 @@ outcomes.
 \subsection*{Context and sources}
 Eliahou~\cite{eliahou} used rational approximation to constrain the
 length of a cycle. Hercher~\cite{hercher} studied how many times it
-would change from falling to rising. These counts are different.
-Ba\v{r}ina~\cite[\S6]{barina} reported a lower bound of
-$355{,}504{,}839{,}929$ in ordinary steps. The
-\href{https://github.com/anotb/collatz-density/tree/d173672f48ab3c227841e944948ad4d9797c09fe}{earlier calculation in this project}
-gave $3{,}614{,}802{,}988{,}184{,}887$.
+would change from falling to rising. The period in Table~\ref{milestones} counts every ordinary step.
+The \href{https://github.com/anotb/collatz-density/tree/d173672f48ab3c227841e944948ad4d9797c09fe}{earlier result in this repository}
+corresponds to the row through C.
 
 The formal statements are \result{Collatz.cycle\_length} and
 \result{Collatz.first\_four}. The
@@ -361,6 +425,9 @@ in Sections~\ref{score} and~\ref{local}.
 \begingroup
 \small
 \begin{thebibliography}{9}
+\raggedright
+\bibitem{angeltveit}
+V. Angeltveit, \href{https://arxiv.org/abs/2602.10466}{An improved algorithm for checking the Collatz conjecture for all $n<2^N$}, arXiv:2602.10466 (2026).
 \bibitem{barina}
 D. Ba\v{r}ina, \href{https://doi.org/10.1007/s11227-025-07337-0}{Improved verification limit for the convergence of the Collatz conjecture},
 \emph{J. Supercomput.} \textbf{81} (2025), article 810.

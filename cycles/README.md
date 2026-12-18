@@ -23,7 +23,7 @@ Whether a cycle exists at any of these lengths is open. The [Lean theorem](proof
 
 ## How the calculation works
 
-Suppose two paths meet. From then on they visit the same numbers. We use the shorter paths into a hypothetical cycle to constrain the balance between odd steps and halvings all the way around it. [Figure 2 in the note](period.pdf#page=4) shows where the paths can meet.
+Suppose two paths meet. From then on they visit the same numbers. We use the shorter paths into a hypothetical cycle to constrain the balance between odd steps and halvings all the way around it. [Figure 2 in the note](period.pdf#page=5) shows where the paths can meet.
 
 Write $k$ for the number of odd steps and $h$ for the number of halvings. Let $Q$ and $P$ be the odd count and halving count in the first row. The [main step in Lean](proof/CycleResult.lean#L94-L107) proves
 
@@ -66,4 +66,6 @@ The script uses exact fractions because the endpoints look identical in double p
 
 ## Earlier bounds
 
-[Bařina, §6](https://link.springer.com/article/10.1007/s11227-025-07337-0) reported 355,504,839,929 ordinary steps in 2025. The [previous bound in this repository](https://github.com/anotb/collatz-density/blob/d173672f48ab3c227841e944948ad4d9797c09fe/README.md#restrictions-on-a-nontrivial-cycle) was 3,614,802,988,184,887.
+[Bařina, §6](https://link.springer.com/article/10.1007/s11227-025-07337-0) reported **355,504,839,929** ordinary steps in 2025. Our first two calculations raised that to **2,302,268,119,908** and then **29,912,458,879,543**. Comparing short paths into the same point took the bound past a quadrillion.
+
+[Table 1 in the note](period.pdf#page=2) traces the rest of the calculation, including the [earlier result of 3,614,802,988,184,887 steps](https://github.com/anotb/collatz-density/blob/d173672f48ab3c227841e944948ad4d9797c09fe/README.md#restrictions-on-a-nontrivial-cycle). Each of the last eight increases was exactly the distance between two consecutive lengths in the table above.

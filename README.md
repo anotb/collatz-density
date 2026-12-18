@@ -83,7 +83,7 @@ If the fraction of starts that go below **one fixed threshold** tends to 100%, [
 | Largest value | Above $2^{112}$ |
 | Local minima on the shortcut map | At least **213** |
 
-The period bound more than triples the [earlier result of 3,614,802,988,184,887 steps](https://github.com/anotb/collatz-density/blob/d173672f48ab3c227841e944948ad4d9797c09fe/README.md#restrictions-on-a-nontrivial-cycle). Below **22,231,135,715,501,054** steps, the counts of odd steps and halvings leave [just four possibilities](cycles/#four-possible-lengths). The last is 14,865,950,292,533,347 steps.
+[Table 1 of the note](cycles/period.pdf#page=2) traces the lower bound from [Bařina’s 355,504,839,929 steps](https://link.springer.com/article/10.1007/s11227-025-07337-0) to 11,115,567,857,750,527, a factor of about **31,267**. Below **22,231,135,715,501,054** steps, the counts of odd steps and halvings leave [just four possibilities](cycles/#four-possible-lengths).
 
 The [Lean proof](cycles/proof/CycleResult.lean#L94-L165) derives both length results from [Bařina’s small-start verification](https://doi.org/10.1007/s11227-025-07337-0) and seven batches of return tests. The CPU and GPU runs recorded 39,052,455,425,844 checks with zero unresolved cases.
 
