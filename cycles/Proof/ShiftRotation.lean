@@ -14,8 +14,6 @@ an odd step. The integer drift is measured on this clock.
 namespace Winding.Shift
 open Finset
 
-def oddCount (z j : ℕ) : ℕ := ∑ i ∈ range j, shortcut^[i] z % 2
-
 @[simp] theorem oddCount_zero (z : ℕ) : oddCount z 0 = 0 := by simp [oddCount]
 
 @[simp] theorem oddCount_one (z : ℕ) : oddCount z 1 = z % 2 := by simp [oddCount]
@@ -32,11 +30,6 @@ theorem oddCount_add (z s t : ℕ) :
   apply sum_congr rfl
   intro i _
   rw [Nat.add_comm s i, Function.iterate_add_apply]
-
-/-- Additive part of the shortcut affine identity, scaled by 2^j. -/
-def offset (z : ℕ) : ℕ → ℕ
-  | 0 => 0
-  | j + 1 => 3 ^ (shortcut^[j] z % 2) * offset z j + (shortcut^[j] z % 2) * 2 ^ j
 
 theorem shortcut_eq (z : ℕ) : 2 * shortcut z = 3 ^ (z % 2) * z + z % 2 := by
   unfold shortcut

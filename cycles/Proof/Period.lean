@@ -1,5 +1,6 @@
 module
 
+public import Proof.Filters
 public import Proof.Winding
 public import Proof.LogIntervals
 
@@ -17,12 +18,6 @@ namespace Winding
 open Finset Real
 
 def ordinary (z : ℕ) : ℕ := if z % 2 = 0 then z / 2 else 3 * z + 1
-
-def shortcut (z : ℕ) : ℕ := if z % 2 = 0 then z / 2 else (3 * z + 1) / 2
-
-/-- The small-input verification needs only descent, and only on odd inputs. -/
-def SmallDescent (F : ℕ) : Prop :=
-  ∀ z : ℕ, 1 < z → z < 2 ^ F → z % 2 = 1 → ∃ t : ℕ, (shortcut^[t]) z < z
 
 /-- Exact finite candidate condition. Each grid point has at most one such z. -/
 def GridDescent (F B : ℕ) (q : ℤ) : Prop :=

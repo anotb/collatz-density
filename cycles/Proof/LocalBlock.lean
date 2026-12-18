@@ -14,23 +14,6 @@ endpoint can therefore be compared directly with the original source.
 namespace Winding.Slope
 open History Shift
 
-/-- A word price is justified by a single failed comparison at one less
-than the threshold. The empty competitor works even on an all-even word. -/
-def LocalRow (r T : ℕ) : Prop :=
-  ∃ j : ℕ, 0 < j ∧ j ≤ 12 ∧ ∃ t : Trace,
-    (t = ⟨0,0,1⟩ ∨ Match j (r % 2^j) t) ∧
-    2 * (coeff r j * (T-1) + 2048 * offset r j) ≤ 2048 * weight j t
-
-def LocalValid (T : Table) : Prop :=
-  ∀ r < 4096, T r < 2^24 ∧ LocalRow r (T r)
-
-/-- The new price replaces the existing 24-bit field. The guard,
-word transition and integer rounding stay unchanged. -/
-def LocalKeep (T : Table) (z w : ℕ) : ℕ → Prop
-  | 0 => True
-  | N+1 => T (z % 4096) ≤ w ∧
-      (2^43 ≤ w ∨ LocalKeep T (reducedJump z N) (nextW z w) N)
-
 namespace Local
 variable {p q a : ℤ} {z i j y s w N d r : ℕ} {T : Table}
 

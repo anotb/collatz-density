@@ -14,20 +14,6 @@ matching congruence independent of the actual source's ternary digit.
 namespace Winding.History
 open Shift
 
-structure Trace where
-  len : ℕ
-  bits : ℕ
-  trit : ℕ
-
-def Match (L r : ℕ) (a : Trace) : Prop :=
-  a.len ≤ L ∧ a.bits < 2^a.len ∧ 1 ≤ a.trit ∧ a.trit ≤ 2 ∧
-  oddCount a.bits a.len < oddCount r L ∧
-  offset r L ≡ 2^(L-a.len) *
-    (coeff a.bits a.len * a.trit + offset a.bits a.len) [MOD 3 * coeff a.bits a.len]
-
-def weight (L : ℕ) (a : Trace) : ℕ :=
-  2^(L-a.len) * (2 * offset a.bits a.len + 3 * coeff a.bits a.len)
-
 variable {L z r y s w : ℕ} {a : Trace}
 
 theorem low_word (h : z % 2^L = r) :

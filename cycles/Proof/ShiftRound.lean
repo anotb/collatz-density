@@ -16,12 +16,6 @@ namespace Winding.Shift
 
 noncomputable def scaled (U : ℝ) : ℕ := ⌊128 * U⌋₊
 
-def decode (m : ℕ) : ℕ := 4 * (m / 256) + 3
-
-def digit (m : ℕ) : ℕ := m % 256 - 96
-
-def initial (f : ℕ) : ℕ := 3073 - 32 * f
-
 def Encloses (Y U : ℝ) : Prop := Y ≤ U ∧ U - Y ≤ 1 / 32768
 
 variable {z J L m f : ℕ} {Y U : ℝ}
@@ -68,16 +62,6 @@ theorem initial_bound (hf : f ≤ 53) (hd : (f : ℝ) - 1 / 256 ≤ 128 * delta 
   push_cast
   unfold delta at hd
   linarith only [hd]
-
-def slack (z j : ℕ) : ℕ := 3 * coeff z j + 2 * offset z j - 3 * 2 ^ j
-
-def limit (z j : ℕ) : ℕ :=
-  if slack z j = 0 then 0 else
-    (8192 * slack z j + coeff z j) / (256 * coeff z j) + 1
-
-def firstTable (z : ℕ) : ℕ → ℕ
-  | 0 => 54
-  | n + 1 => min (firstTable z n) (limit z (n + 1))
 
 private theorem limit_pass (hs : Survives z Y J) (hd : (f : ℝ) - 1 / 256 ≤ 128 * delta z Y)
     (hδ : 0 < delta z Y) {j : ℕ} (hj : 0 < j) (hJ : j ≤ J) : f < limit z j := by

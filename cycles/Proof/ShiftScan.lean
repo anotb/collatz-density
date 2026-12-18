@@ -17,12 +17,6 @@ the mantissas or claim that the external return checks have been run.
 namespace Winding.Shift
 open Real
 
-/-- A 127-bit scaled mantissa overestimates its exact target by at most 64 units. -/
-def Mantissa (q r u : ℕ) : Prop :=
-  (u - 64) ^ q ≤ 2 ^ (127 * q + r) ∧ 2 ^ (127 * q + r) ≤ u ^ q
-
-def sample (u b : ℕ) : ℕ := u / 2 ^ (120 - b)
-
 /-- The only computation required above the base interval. A return of the
 original candidate is required also when the credit guard retains it. -/
 def IntegerCheck (B q L N : ℕ) : Prop :=

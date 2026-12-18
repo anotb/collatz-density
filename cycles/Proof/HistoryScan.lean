@@ -14,18 +14,6 @@ therefore choose their profile separately in each grid cell.
 namespace Winding.History
 open Shift
 
-abbrev Table := ℕ → ℕ
-
-/-- A single trace at the first rejected digit covers all larger digits. -/
-def Reject (L r f : ℕ) (a : Trace) : Prop :=
-  Match L r a ∧
-  2 * (coeff r L * initial f + 2048 * offset r L) < 2048 * weight L a
-
-def Valid (L : ℕ) (F : Table) : Prop :=
-  ∀ i < 2^(L-2), firstTable (4*i+3) L ≤ F i ∨ ∃ a, Reject L (4*i+3) (F i) a
-
-def address (m L : ℕ) := m / 256 % 2^(L-2)
-
 def HistoryPass (F : Table) (m L N : ℕ) : Prop :=
   mask15 (m % 256) = true ∧ keep8 (m / 256 % 64) = true ∧
   digit m < F (address m L) ∧ decode m % 3 ≠ 0 ∧

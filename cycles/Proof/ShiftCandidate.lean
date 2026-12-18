@@ -15,8 +15,6 @@ lie strictly above 3/2.
 namespace Winding.Shift
 open Finset Real
 
-def coeff (z j : ℕ) : ℕ := 3 ^ oddCount z j
-
 theorem coeff_pos (z j : ℕ) : 0 < coeff z j := by unfold coeff; positivity
 
 noncomputable def delta (z : ℕ) (Y : ℝ) : ℝ := Y - ((z : ℝ) / 2 - 3 / 4)

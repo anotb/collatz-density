@@ -19,35 +19,11 @@ open Finset
 def Credit (limit z w J : ℕ) : Prop :=
   ∀ j : ℕ, 0 < j → j ≤ J → limit * 2 ^ j ≤ coeff z j * w + 2048 * offset z j
 
-/-- The maximum of the positive ceiling thresholds for a 12-bit word. -/
-def creditThreshold (limit r : ℕ) : ℕ :=
-  (range 12).sup fun i =>
-    let p := coeff r (i + 1)
-    let d := limit * 2 ^ (i + 1) - 2048 * offset r (i + 1)
-    (d + p - 1) / p
-
-def nextZ (z : ℕ) : ℕ :=
-  coeff (z % 4096) 12 * (z / 4096) + shortcut^[12] (z % 4096)
-
-def nextW (z w : ℕ) : ℕ :=
-  (coeff (z % 4096) 12 * w + 2048 * offset (z % 4096) 12 + 4095) / 4096
-
 /-- A guard exit retains the original candidate. -/
 def CreditKeep (limit z w : ℕ) : ℕ → Prop
   | 0 => True
   | N + 1 => creditThreshold limit (z % 4096) ≤ w ∧
       (2 ^ 43 ≤ w ∨ CreditKeep limit (nextZ z) (nextW z w) N)
-
-/-- Integer states can be truncated to 64 bits when at most five blocks
-remain and to 128 bits otherwise. -/
-def reducedJump (z N : ℕ) : ℕ :=
-  if N < 5 then nextZ (z % 2 ^ 64) % 2 ^ 64 else nextZ z % 2 ^ 128
-
-def DeviceKeep (limit z w : ℕ) : ℕ → Prop
-  | 0 => True
-  | N + 1 => creditThreshold limit (z % 4096) ≤ w ∧
-      (2 ^ 43 ≤ w ∨ DeviceKeep limit (reducedJump z N)
-        (nextW z w) N)
 
 variable {limit z w f J N : ℕ} {Y : ℝ}
 
